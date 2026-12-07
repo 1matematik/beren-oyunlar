@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEREN OYUNLAR</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+    background:linear-gradient(160deg,#5ec8f2 0%,#3a8fd9 55%,#2b5fb8 100%);color:#123;
+    display:flex;flex-direction:column;align-items:center;padding:32px 16px}
+  h1{margin:8px 0 4px;font-size:clamp(40px,8vw,84px);color:#fff;letter-spacing:3px;
+    text-shadow:0 5px 0 #1d4a8f,0 8px 18px rgba(0,0,0,.25)}
+  .alt{color:#eaf7ff;font-size:clamp(18px,2.6vw,26px);margin:0 0 32px}
+  .kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,420px));gap:28px;
+    justify-content:center;width:100%;max-width:1300px}
+  a.kart{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#123;
+    background:#fff;border-radius:28px;padding:30px 24px 26px;border:6px solid #ffd23f;
+    box-shadow:0 10px 0 #d9a400,0 16px 30px rgba(0,0,0,.25);transition:transform .15s}
+  a.kart:hover,a.kart:focus{transform:translateY(-6px) scale(1.02);outline:none}
+  a.kart:active{transform:translateY(4px)}
+  .no{background:#ff7a59;color:#fff;font-weight:bold;border-radius:999px;padding:6px 20px;
+    font-size:22px;letter-spacing:1px}
+  .ikon{font-size:110px;line-height:1.1;margin:14px 0 6px}
+  .ad{font-size:30px;font-weight:bold;text-align:center}
+  .oyna{margin-top:18px;background:#2bb673;color:#fff;font-size:26px;font-weight:bold;
+    padding:12px 40px;border-radius:999px;box-shadow:0 5px 0 #1b8a54}
+  footer{margin-top:auto;padding-top:36px;color:#dff2ff;font-size:16px}
+</style>
+</head>
+<body>
+  <h1>BEREN OYUNLAR</h1>
+  <p class="alt">Bir oyun seç ve başla! 🎉</p>
+  <main class="kartlar">
+    <!-- Yeni oyun eklemek için bu kartı kopyala, numarayı ve klasörü değiştir (oyun2/, oyun3/ ...) -->
+    <a class="kart" href="oyun1/">
+      <span class="no">OYUN 1</span>
+      <span class="ikon">🐙</span>
+      <span class="ad">Bilge Ahtapot Soru Yarışı</span>
+      <span class="oyna">OYNA ▶</span>
+    </a>
+  </main>
+  <footer>Beren'in tasarladığı oyunlar</footer>
+</body>
+</html>

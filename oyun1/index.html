@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilge Ahtapot Soru Yarışı</title>
+<meta name="claude:search" content="4. sınıf için sınıf içi bilgi yarışması oyunu. 2-4 oyuncu emoji karakter seçer, Türkçe, matematik, fen, İngilizce ve din kültürü sorularını sırayla cevaplar; doğru sayısı yükselen çubuklarda görünür. Sonunda Bilge Ahtapot finali ve yanlışların açıklamalı dökümü vardır. Okyanus temalı, akıllı tahta ve telefon için büyük yazılı quiz oyunu.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,Arial,sans-serif;color:#fff;min-height:100vh;background:linear-gradient(180deg,#0b1736 0%,#075985 45%,#062c47 100%);background-attachment:fixed;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible{outline:4px solid #fde047;outline-offset:2px}
+#bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bubbles i{position:absolute;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,.08) 60%,transparent);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(30px)}}
+@media (prefers-reduced-motion:reduce){#bubbles i{animation:none;display:none}.bar{transition:none!important}}
+.top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:6px 14px;gap:8px}
+.top .brand{font-weight:900;font-size:clamp(15px,1.6vw,24px);opacity:.9;text-wrap:balance}
+@media(max-width:560px){.top .brand{font-size:12px;text-align:center;padding:0 6px}}
+.icon{width:clamp(44px,4.2vw,64px);height:clamp(44px,4.2vw,64px);border-radius:16px;background:rgba(255,255,255,.14);font-size:clamp(20px,2vw,32px);border:2px solid rgba(255,255,255,.25)}
+.icon:hover{background:rgba(255,255,255,.26)}
+main{position:relative;z-index:2;max-width:1500px;margin:0 auto;padding:0 clamp(10px,2vw,28px) 10px}
+.screen{display:none}.screen.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,5.2vw,84px);text-align:center;line-height:1.05;text-wrap:balance;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+h1 .octo{display:block;font-size:1.5em;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.sub{text-align:center;font-size:clamp(16px,1.9vw,30px);opacity:.92;margin:10px 0 22px;text-wrap:balance}
+.step{text-align:center;font-size:clamp(22px,3.4vw,54px);font-weight:900;margin:8px 0 18px;text-wrap:balance}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,24px)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,24px);max-width:1000px;margin:0 auto}
+@media(max-width:760px){.grid4{grid-template-columns:repeat(2,1fr)}}
+.big{border-radius:24px;padding:clamp(14px,1.8vw,28px);font-weight:900;font-size:clamp(18px,2.2vw,36px);box-shadow:0 7px 0 rgba(0,0,0,.28);transition:transform .08s}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.mode{display:flex;flex-direction:column;align-items:center;gap:6px;color:#0b1736;min-height:clamp(140px,22vh,300px);justify-content:center}
+.mode .me{font-size:clamp(40px,5.5vw,96px);line-height:1}
+.mode b{font-size:clamp(22px,2.8vw,48px)}
+.mode small{font-size:clamp(13px,1.3vw,22px);font-weight:700;opacity:.8;text-wrap:balance}
+.m-test{background:#e2e8f0}.m-kolay{background:#86efac}.m-orta{background:#fde047}.m-zor{background:#fca5a5}
+.num{background:#fff;color:#075985;font-size:clamp(50px,9vw,150px);min-height:clamp(150px,30vh,340px)}
+.num small{display:block;font-size:clamp(15px,1.8vw,30px)}
+.info{text-align:center;margin-top:22px;font-size:clamp(13px,1.2vw,20px);opacity:.85}
+.link{background:none;text-decoration:underline;color:#bae6fd;font-size:inherit;margin-left:6px}
+.ok{background:#22c55e;color:#052e16}.ghostb{background:rgba(255,255,255,.18);color:#fff}
+.pill{display:inline-block;padding:.1em .6em;border-radius:999px;color:#0b1736}
+#chosen{display:flex;justify-content:center;gap:12px;margin-bottom:16px}
+.chip{width:clamp(54px,6vw,96px);height:clamp(54px,6vw,96px);border-radius:50%;background:#fff;border:6px solid #fff;display:grid;place-items:center;font-size:clamp(28px,3.4vw,56px)}
+.chip.empty{background:rgba(255,255,255,.15);border-style:dashed;border-color:rgba(255,255,255,.5);color:rgba(255,255,255,.6);font-weight:900}
+#emojiGrid{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(6px,.8vw,14px);background:rgba(255,255,255,.1);padding:clamp(10px,1.4vw,22px);border-radius:26px}
+@media(max-width:1000px){#emojiGrid{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:560px){#emojiGrid{grid-template-columns:repeat(6,1fr)}}
+.emo{aspect-ratio:1;border-radius:18px;background:#fff;font-size:clamp(26px,3vw,58px);box-shadow:0 4px 0 rgba(0,0,0,.25);line-height:1}
+.emo:hover{background:#fef9c3;transform:scale(1.06)}.emo:disabled{opacity:.22;transform:none;background:#94a3b8}
+.center{text-align:center;margin-top:16px}
+
+/* Beren'in sahnesi */
+#stage{display:none;position:relative;align-items:center;gap:clamp(10px,1.6vw,26px);background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.25);border-radius:28px;padding:clamp(8px,1vw,16px) clamp(12px,1.8vw,28px);margin-bottom:clamp(10px,1.4vw,20px);overflow:hidden;min-height:clamp(104px,15vh,180px)}
+#stage.on{display:flex}
+.hg{flex:none;width:clamp(56px,7vw,120px);height:clamp(56px,7vw,120px);animation:flip 4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes flip{0%,70%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+.hg .sandT{animation:drainT 4s linear infinite;transform-origin:50% 100%;transform-box:fill-box}
+.hg .sandB{animation:fillB 4s linear infinite;transform-origin:50% 100%;transform-box:fill-box}
+.hg .drip{animation:drip 0.5s linear infinite}
+@keyframes drainT{0%{transform:scaleY(1)}70%,100%{transform:scaleY(0)}}
+@keyframes fillB{0%{transform:scaleY(0)}70%,100%{transform:scaleY(1)}}
+@keyframes drip{from{stroke-dashoffset:0}to{stroke-dashoffset:-8}}
+.stxt{flex:none;max-width:34%;font-weight:900;line-height:1.1;font-size:clamp(16px,2.3vw,40px);text-wrap:balance}
+.stxt small{display:block;font-size:.55em;color:#fde047;letter-spacing:.04em;margin-bottom:2px}
+.stxt b{color:#fde047}
+#balon{flex:1;min-width:0;position:relative;background:#fff;color:#0f172a;border-radius:22px;padding:clamp(8px,1vw,16px) clamp(12px,1.4vw,22px);font-weight:800;font-size:clamp(14px,1.7vw,29px);line-height:1.25;text-wrap:pretty;transition:opacity .35s,transform .35s}
+#balon::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+#balon.out{opacity:0;transform:translateY(8px) scale(.97)}
+#balon .be{margin-right:.35em}
+.fl{position:absolute;bottom:-40px;font-size:clamp(16px,1.8vw,30px);opacity:.75;pointer-events:none;animation:floatup linear infinite}
+@keyframes floatup{to{transform:translateY(-260px) rotate(25deg);opacity:0}}
+@media(max-width:700px){#stage{flex-wrap:wrap;justify-content:center}.stxt{max-width:calc(100% - 80px)}#balon{flex-basis:100%}#balon::before{display:none}}
+@media (prefers-reduced-motion:reduce){.hg,.hg .sandT,.hg .sandB,.hg .drip,.fl{animation:none}.fl{display:none}}
+.tr{display:flex;align-items:center;gap:8px}
+#trial{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:4px 10px;text-align:right;line-height:1.15;font-size:clamp(10px,.95vw,16px)}
+#trial b{display:block}#trial span{display:block;font-weight:900;color:#fde047;font-size:1.25em}#trial small{display:block;font-size:.85em;opacity:.9}
+#trial.son{background:#b91c1c;border-color:#fecaca}
+@media(max-width:700px){.top .brand{display:none}#trial small{display:none}}
+#expired{display:none;position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#0b1736,#075985);align-items:center;justify-content:center;padding:20px;text-align:center}
+#expired.on{display:flex}
+#expired>div{background:#fff;color:#0f172a;border-radius:28px;padding:clamp(20px,3vw,50px);max-width:900px;font-size:clamp(18px,2.4vw,40px)}
+#expired h2{font-size:1.5em;margin:8px 0}#expired p{margin-top:10px;line-height:1.3}
+/* oyun */
+.game{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,24vw,400px);gap:clamp(10px,1.6vw,24px);align-items:stretch}
+@media(max-width:860px){.game{grid-template-columns:1fr}.side{order:-1}.side .chart{height:150px}}
+.card{background:#fff;color:#0f172a;border-radius:28px;padding:clamp(14px,2vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#turnBox{display:flex;align-items:center;gap:14px;border:6px solid #fff;border-radius:22px;padding:8px 16px;margin-bottom:14px;background:#f1f5f9}
+#turnEmoji{font-size:clamp(40px,5vw,84px);line-height:1}
+#turnText{font-size:clamp(18px,2.2vw,38px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tag{padding:.25em .8em;border-radius:999px;font-weight:900;font-size:clamp(13px,1.4vw,24px);color:#0f172a}
+.tag.ghost{background:#e2e8f0}
+.qtext{font-size:clamp(21px,2.7vw,48px);font-weight:800;line-height:1.28;white-space:pre-line;margin-bottom:clamp(12px,1.6vw,26px)}
+.qtext.sm{font-size:clamp(18px,2.1vw,36px)}.qtext.xs{font-size:clamp(16px,1.7vw,29px);font-weight:700}
+.opts{display:grid;gap:clamp(8px,1vw,16px)}
+.opts.two{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.opts.two{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:#e0f2fe;color:#0f172a;border:4px solid #7dd3fc;border-radius:20px;padding:clamp(10px,1.2vw,20px) clamp(12px,1.4vw,24px);font-size:clamp(18px,2.1vw,38px);font-weight:800;line-height:1.2;min-height:clamp(56px,6vw,100px)}
+.opt:hover:not(:disabled){background:#bae6fd}
+.let{flex:none;width:1.9em;height:1.9em;border-radius:50%;background:#0369a1;color:#fff;display:grid;place-items:center;font-weight:900}
+.opt.sel{background:#fde68a;border-color:#f59e0b}
+.opt.right{background:#bbf7d0;border-color:#16a34a}.opt.wrong{background:#fecaca;border-color:#dc2626}
+.opt.gone{visibility:hidden}
+.opt:disabled:not(.sel):not(.right):not(.wrong){opacity:.55}
+#saved{visibility:hidden;text-align:center;font-weight:900;font-size:clamp(16px,1.8vw,30px);color:#b45309;margin-top:12px}
+#saved.on{visibility:visible}
+.side{background:rgba(255,255,255,.12);border-radius:28px;padding:14px;display:flex;flex-direction:column}
+.side h3{text-align:center;font-size:clamp(15px,1.5vw,26px);margin-bottom:6px}
+.chart{flex:1;display:flex;gap:10px;align-items:stretch;justify-content:center;min-height:150px;height:100%}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;max-width:110px}
+.track{flex:1;width:100%;display:flex;align-items:flex-end;background:rgba(0,0,0,.22);border-radius:16px 16px 6px 6px;padding-top:clamp(40px,4.4vw,74px);min-height:110px}
+.bar{width:100%;min-height:8px;border-radius:14px 14px 6px 6px;position:relative;transition:height .7s cubic-bezier(.3,1.5,.5,1)}
+.rider{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:clamp(28px,3.4vw,58px);line-height:1.1}
+.col.act .track{outline:4px solid #fde047}
+.cnt{font-weight:900;font-size:clamp(20px,2.2vw,38px);margin-top:4px}
+/* sıralama */
+.rank{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:860px){.rank{grid-template-columns:1fr}}
+#rankList{list-style:none}
+#rankList li{display:flex;align-items:center;gap:14px;background:#f1f5f9;border-radius:18px;padding:10px 16px;margin-bottom:10px;font-size:clamp(18px,2.2vw,38px);font-weight:900}
+#rankList li:first-child{background:#fef08a}
+.re{font-size:1.5em;line-height:1}.rn{flex:1}.rs{font-variant-numeric:tabular-nums}
+#finalInvite{font-size:clamp(20px,2.6vw,44px);font-weight:900;text-align:center;margin:16px 0}
+#finalInvite small{display:block;font-size:.5em;font-weight:700;opacity:.85;margin-top:4px}
+.bigemo{font-size:1.6em;vertical-align:middle}
+.btnrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.gold{background:#facc15;color:#422006}
+/* final */
+.fhead{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;font-size:clamp(18px,2.4vw,42px);font-weight:900;text-wrap:balance}
+.fhead .o{font-size:2.2em;animation:bob 3s ease-in-out infinite}.fhead .vs{font-size:1.8em}
+#jokers{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.jok{background:#7c3aed;color:#fff;border-radius:18px;padding:10px 18px;font-size:clamp(20px,2.2vw,38px);display:flex;align-items:center;gap:8px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.jok b{font-size:.62em}.jok:disabled{background:#475569;opacity:.5;text-decoration:line-through}
+#fResult{margin-top:16px;border-radius:20px;padding:16px;font-size:clamp(16px,1.8vw,30px)}
+#fResult.win{background:#dcfce7}#fResult.lose{background:#ffedd5}
+#fResult h2{font-size:1.25em;margin-bottom:8px}#fResult p{margin-bottom:14px;line-height:1.35}
+/* yanlışlar */
+.rv{background:#fff;color:#0f172a;border-radius:24px;border-left:14px solid;padding:clamp(12px,1.6vw,26px);margin-bottom:18px}
+.rv h2{display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.4vw,40px);margin-bottom:10px;flex-wrap:wrap}
+.rv h2 .rs{margin-left:auto;font-size:.7em;background:#e2e8f0;padding:.2em .7em;border-radius:999px}
+.rq{background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:12px 16px;margin-bottom:12px;font-size:clamp(16px,1.6vw,27px);line-height:1.35}
+.rqq{font-weight:800;white-space:pre-line;margin:8px 0}
+.ry{color:#b91c1c}.rd{color:#15803d}.rw{background:#fef9c3;border-radius:10px;padding:8px 12px;margin-top:8px}
+.allok{font-size:clamp(18px,2vw,34px);font-weight:900;color:#15803d}
+/* modal */
+#modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.75);align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#modalBox{background:#fff;color:#0f172a;border-radius:28px;padding:clamp(18px,2.4vw,40px);max-width:820px;width:100%;text-align:center;font-size:clamp(17px,1.9vw,30px);max-height:92vh;overflow:auto}
+#modalBox h2{font-size:1.5em;margin-bottom:8px}#modalBox p{margin-bottom:16px;line-height:1.35}
+.mEmo{font-size:3em;line-height:1}.mrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.mrow .ghostb{background:#e2e8f0;color:#0f172a}
+.timer{font-size:3em;font-weight:900;color:#7c3aed;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.anket{margin-bottom:16px}.arow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.abar{flex:1;height:1.6em;background:#e2e8f0;border-radius:10px;overflow:hidden}.abar i{display:block;height:100%;background:#7c3aed;transition:width .2s}
+.av{min-width:1.6em;font-variant-numeric:tabular-nums}
+.pm{width:2em;height:2em;border-radius:12px;background:#0369a1;color:#fff;font-weight:900;font-size:1em}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#confetti span{position:absolute;top:-60px;animation:fall 3.6s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="bubbles"></div>
+<div class="top">
+  <button class="icon" id="homeBtn" aria-label="Ana menü" style="visibility:hidden">🏠</button>
+  <div class="brand">🐙 Bilge Ahtapot Soru Yarışı · 4. Sınıf</div>
+  <div class="tr">
+    <div id="trial"><b>Deneme süresi: 10 gün</b><span id="trialLeft"></span><small>Tekrar oynamak için Beren’den bağlantı isteyin</small></div>
+    <button class="icon" id="fsBtn" aria-label="Tam ekran" title="Tam ekran">⛶</button>
+    <button class="icon" id="muteBtn" aria-label="Sesi kapat">🔊</button>
+  </div>
+</div>
+<main>
+  <div id="stage" class="on" aria-live="off">
+    <svg class="hg" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="12" y="4" width="40" height="6" rx="3" fill="#fde047"/><rect x="12" y="54" width="40" height="6" rx="3" fill="#fde047"/>
+      <path d="M17 10h30v8c0 7-9 10-12 14 3 4 12 7 12 14v8H17v-8c0-7 9-10 12-14-3-4-12-7-12-14z" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      <path class="sandT" d="M20 16h24c0 6-8 9-12 14-4-5-12-8-12-14z" fill="#fb923c"/>
+      <path class="sandB" d="M20 54c0-6 7-9 12-13 5 4 12 7 12 13z" fill="#fb923c"/>
+      <line class="drip" x1="32" y1="31" x2="32" y2="52" stroke="#fb923c" stroke-width="2" stroke-dasharray="3 5"/>
+    </svg>
+    <div class="stxt"><small>🎬 OYUN BAŞLIYOR</small><b>Beren</b>’in tasarladığı oyun</div>
+    <div id="balon"></div>
+  </div>
+  <section class="screen on" id="sHome">
+    <h1 style="font-size:clamp(26px,4vw,64px)">🐙 Bilge Ahtapot Soru Yarışı</h1>
+    <p class="sub">Her oyunda sorular değişir. Ezber yok, bilen kazanır!</p>
+    <div class="grid4" id="modes"></div>
+    <p class="info" id="poolInfo"></p>
+  </section>
+
+  <section class="screen" id="sCount">
+    <p class="sub" id="modeName"></p>
+    <div class="step">Kaç kişi yarışacak?</div>
+    <div class="grid3">
+      <button class="big num" data-n="2">2<small>kişi</small></button>
+      <button class="big num" data-n="3">3<small>kişi</small></button>
+      <button class="big num" data-n="4">4<small>kişi</small></button>
+    </div>
+    <div class="center"><button class="big ghostb" id="backCount">← Geri</button></div>
+  </section>
+
+  <section class="screen" id="sEmoji">
+    <div class="step" id="emojiTitle"></div>
+    <div id="chosen"></div>
+    <div id="emojiGrid"></div>
+    <div class="center"><button class="big ghostb" id="undoEmoji">← Geri al</button></div>
+  </section>
+
+  <section class="screen" id="sGame">
+    <div class="game">
+      <div class="card">
+        <div id="turnBox"><span id="turnEmoji"></span><span id="turnText"></span></div>
+        <div class="meta" id="qMeta"></div>
+        <div class="qtext" id="qText"></div>
+        <div class="opts" id="opts"></div>
+        <div id="saved">✔ Cevabın kaydedildi. Sıra arkadaşında!</div>
+      </div>
+      <aside class="side"><h3>🏁 İlerleme</h3><div class="chart" id="chart"></div></aside>
+    </div>
+  </section>
+
+  <section class="screen" id="sRank">
+    <div class="step">🏁 Yarış bitti!</div>
+    <div class="rank">
+      <div class="card"><ol id="rankList"></ol></div>
+      <aside class="side"><div class="chart" id="chart2"></div></aside>
+    </div>
+    <div id="finalInvite"></div>
+    <div class="btnrow">
+      <button class="big gold" id="goFinal">🐙 Bilge Ahtapot Finali</button>
+      <button class="big ghostb" id="skipFinal">📋 Finali geç, yanlışlara bak</button>
+    </div>
+  </section>
+
+  <section class="screen" id="sFinal">
+    <div class="fhead"><span class="o">🐙</span><span>Bilge Ahtapot soruyor…</span><span class="vs" id="fPlayer"></span></div>
+    <div class="card">
+      <div id="jokers"></div>
+      <div class="meta" id="fMeta"></div>
+      <div class="qtext" id="fText"></div>
+      <div class="opts" id="fOpts"></div>
+      <div id="fResult"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sReview">
+    <div class="step">📋 Yanlışlarımızdan Öğrenelim</div>
+    <div id="review"></div>
+    <div class="btnrow">
+      <button class="big ok" id="again">🔁 Aynı oyuncularla yeni sorular</button>
+      <button class="big ghostb" id="newGame">🏠 Ana menü</button>
+    </div>
+  </section>
+</main>
+<div id="modal"><div id="modalBox"></div></div>
+<div id="confetti"></div>
+<div id="expired"><div><div class="mEmo">⏳</div><h2>Deneme süresi doldu</h2><p>Bu bağlantının 10 günlük süresi bitti.</p><p><b>Tekrar oynamak için Beren’den yeni bağlantı isteyin.</b></p></div></div>
+<script>
+const NOKT=[{"n": 1, "sec": "NOKTA", "q": "Bugün hava çok güzeldi arkadaşlarımla parka gittik akşam olunca eve döndük (Metindeki noktalar unutulmuştur.) Bu metinde kaç cümle vardır?", "o": ["2", "3", "4"], "a": 1}, {"n": 2, "sec": "NOKTA", "q": "Aşağıdaki cümlelerin hangisinde nokta yanlış kullanılmıştır?", "o": ["Sınıfımız 2. katta.", "Annem bana bir kitap aldı.", "Kardeşim. çok güzel resim yapar."], "a": 2}, {"n": 3, "sec": "NOKTA", "q": "Aşağıdaki cümlelerin hangisinin sonuna nokta konmalıdır?", "o": ["Bugün okulda resim yaptık", "Teneffüs ne zaman bitecek", "Yaşasın, kar yağıyor"], "a": 0}, {"n": 4, "sec": "NOKTA", "q": "Rakamla yazılan tarihlerde gün, ay ve yıl birbirinden noktayla ayrılır. Buna göre 5 Haziran 2027 tarihi rakamla nasıl yazılır?", "o": ["05,06,2027", "05.06.2027", "05:06:2027"], "a": 1}, {"n": 5, "sec": "NOKTA", "q": "Nokta, sıra bildiren sayılardan sonra konur. Sayı bir şeyin kaç tane olduğunu gösteriyorsa nokta konmaz. Aşağıdaki cümlelerin hangisinde nokta eksiktir?", "o": ["Bu yıl 3 sınıfa gidiyorum.", "Okulumuz 4 katlıdır.", "Kardeşim 7 yaşında."], "a": 0}, {"n": 6, "sec": "NOKTA", "q": "Ece defterine şu cümleleri yazmıştır:\nI. Hafta sonu dedemi ziyaret ettim\nII. Dedem bana bir masal anlattı\nIII. Sen de masal sever misin Ece’nin yazdığı cümlelerden hangilerinin sonuna nokta konmalıdır?", "o": ["I ve III", "I, II ve III", "I ve II"], "a": 2}, {"n": 7, "sec": "NOKTA", "q": "“Okulumuzun 3 ___ katında kütüphane var.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Nokta .", "Kesme işareti ’", "Virgül ,"], "a": 0}, {"n": 8, "sec": "NOKTA", "q": "Aşağıdaki cümlelerin hangisinde nokta, sıra bildiren bir sayıdan sonra kullanılmıştır?", "o": ["Bu kitabı dün bitirdim.", "Resim yarışmasında 1. oldum.", "Okul gezimiz 12.11.2026 tarihindedir."], "a": 1}, {"n": 9, "sec": "NOKTA", "q": "“Bahçede kedi ile köpek oynuyor ___ ” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Virgül ,", "Nokta .", "Soru işareti ?"], "a": 1}, {"n": 10, "sec": "SORU İŞARETİ", "q": "Ayşe arkadaşına şu notu yazmıştır: Yarın parka gelecek misin 1 Ben saat ikide orada olacağım 2 Kardeşini de getirir misin 3 Buna göre numaralı yerlere sırasıyla hangi işaretler konmalıdır?", "o": ["? . ?", ". . ?", "? ? ."], "a": 0}, {"n": 11, "sec": "SORU İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinin sonuna soru işareti konmaz?", "o": ["Bu çanta kimin", "Saat kaç oldu", "Sınıfımızda yirmi öğrenci var"], "a": 2}, {"n": 12, "sec": "SORU İŞARETİ", "q": "Soru eki mı, mi, mu, mü kendinden önceki sözcükten ayrı yazılır. Aşağıdakilerin hangisinde soru eki doğru yazılmıştır?", "o": ["Yarın okul varmı?", "Yarın okul var mı?", "Ödevini yaptınmı?"], "a": 1}, {"n": 13, "sec": "SORU İŞARETİ", "q": "Aşağıdaki sözcüklerden hangisi soru sormak için kullanılır?", "o": ["Kim", "Bugün", "Yaşasın"], "a": 0}, {"n": 14, "sec": "SORU İŞARETİ", "q": "Soru işareti, soru soran cümlelerin sonuna konur. Birinin soru sorduğunu anlatan cümleler soru cümlesi değildir. Buna göre aşağıdakilerin hangisinde soru işareti yanlış kullanılmıştır?", "o": ["Bu kitabı kim yazdı?", "Hafta sonu ne yapacaksın?", "Ali’ye ne zaman geleceğini sordum?"], "a": 2}, {"n": 15, "sec": "SORU İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde soru işareti doğru kullanılmıştır?", "o": ["Okula kaçta gidiyorsun?", "Okula erken gittim?", "Bahçemiz çok güzel?"], "a": 0}, {"n": 16, "sec": "SORU İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinin sonuna soru işareti konmalıdır?", "o": ["Bahçede çiçekler açtı", "Annem pasta yaptı", "Bugün hangi oyunu oynayacağız"], "a": 2}, {"n": 17, "sec": "SORU İŞARETİ", "q": "“Ödevini bitirdin mi ___ ” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Nokta .", "Soru işareti ?", "Virgül ,"], "a": 1}, {"n": 18, "sec": "ÜNLEM İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde ünlem işareti doğru kullanılmıştır?", "o": ["Bugün günlerden salı!", "Ne güzel bir gün!", "Kalemin hangi renk!"], "a": 1}, {"n": 19, "sec": "ÜNLEM İŞARETİ", "q": "Can, karşısındaki dağı görünce çok şaşırdı ve şaşkınlığını bir cümleyle anlattı. Buna göre Can’ın söylediği cümle aşağıdakilerden hangisi olabilir?", "o": ["Vay, ne kadar büyük bir dağ!", "Bu dağın adı ne?", "Dağın tepesinde kar var."], "a": 0}, {"n": 20, "sec": "ÜNLEM İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinin sonuna konacak noktalama işareti ötekilerden farklıdır?", "o": ["Eyvah, vazo kırıldı", "Aman, dikkat et", "Okulumuz yarın açılacak"], "a": 2}, {"n": 21, "sec": "ÜNLEM İŞARETİ", "q": "“Eyvah, süt taştı ___ ” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Soru işareti ?", "Ünlem işareti !", "Virgül ,"], "a": 1}, {"n": 22, "sec": "ÜNLEM İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinin sonuna ünlem işareti konmalıdır?", "o": ["Yarın hava güneşli olacak", "Yarın okula gelecek misin", "Yaşasın, yarın tatil"], "a": 2}, {"n": 23, "sec": "ÜNLEM İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinin sonuna ünlem işareti konmaz?", "o": ["Ah, ne kadar yoruldum", "Sabah kahvaltı yaptık", "Yaşasın, takımımız kazandı"], "a": 1}, {"n": 24, "sec": "ÜNLEM İŞARETİ", "q": "“Dikkat ___ Yerler ıslak.” uyarısında boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Soru işareti ?", "Virgül ,", "Ünlem işareti !"], "a": 2}, {"n": 25, "sec": "ÜNLEM İŞARETİ", "q": "Ünlem işareti; sevinç, korku, şaşkınlık gibi duyguları anlatan cümlelerin ve uyarı sözlerinin sonuna konur. Buna göre aşağıdakilerin hangisinde ünlem işareti yanlış kullanılmıştır?", "o": ["Teneffüs saat kaçta bitiyor!", "Yaşasın, kazandık!", "Dur! Işık kırmızı."], "a": 0}, {"n": 26, "sec": "VİRGÜL", "q": "“Ali ___ topu bana atar mısın?” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Nokta .", "Kesme işareti ’", "Virgül ,"], "a": 2}, {"n": 27, "sec": "VİRGÜL", "q": "Öğretmenimiz tahtaya şunları yazdı: Sevgili öğrenciler bugün okulumuzda kitap fuarı var. Fuarda masal hikâye ve şiir kitapları olacak. Bu metinde kaç virgül kullanılmalıdır?", "o": ["1", "2", "3"], "a": 1}, {"n": 28, "sec": "VİRGÜL", "q": "“Evet ___ ödevimi bitirdim.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Soru işareti ?", "Kısa çizgi -", "Virgül ,"], "a": 2}, {"n": 29, "sec": "VİRGÜL", "q": "Aşağıdaki cümlelerin hangisinde virgül, “evet, hayır, tamam” gibi bir sözcükten sonra kullanılmıştır?", "o": ["Tamam, birazdan başlıyoruz.", "Kardeşim, buraya gel.", "Masada kalem, silgi ve cetvel var."], "a": 0}, {"n": 30, "sec": "VİRGÜL", "q": "Aşağıdaki cümlelerin hangisinde virgül, seslenilen kişinin adından sonra kullanılmıştır?", "o": ["Elma, armut ve erik aldım.", "Evet, bu kitabı okudum.", "Ece, kalemini bana verir misin?"], "a": 2}, {"n": 31, "sec": "VİRGÜL", "q": "Aşağıdaki cümlelerin hangisinde virgül doğru kullanılmıştır?", "o": ["Elma, armut ve muz aldık.", "Elma armut, ve muz aldık.", "Elma, armut, ve muz aldık."], "a": 0}, {"n": 32, "sec": "VİRGÜL", "q": "Aşağıdaki cümlelerin hangisinde hem sıralanan sözcükler arasında hem de seslenilen kişinin adından sonra virgül vardır?", "o": ["Can, bana defter getirir misin?", "Kalem, silgi ve defter getirdim.", "Can, bana kalem, silgi ve defter getirir misin?"], "a": 2}, {"n": 33, "sec": "VİRGÜL", "q": "“Çantamda kalem ___ silgi ve defter var.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Virgül ,", "Nokta .", "İki nokta :"], "a": 0}, {"n": 34, "sec": "VİRGÜL", "q": "Pazardan domates 1 biber 2 patlıcan 3 ve salatalık 4 aldık. Bu cümlede numaralı yerlerin hangilerine virgül konmalıdır?", "o": ["1 ve 2", "1, 2 ve 3", "2 ve 3"], "a": 0}, {"n": 35, "sec": "VİRGÜL", "q": "Aşağıdaki cümlelerin hangisinde virgül yanlış kullanılmıştır?", "o": ["Evet, seninle geleceğim.", "Bahçede, çiçekler açtı.", "Ayşe, buraya gel."], "a": 1}, {"n": 36, "sec": "İKİ NOKTA", "q": "Elif, sınıf panosuna şu notu yazmıştır: Bu hafta getirmemiz gerekenler ___ boya kalemi, makas ve yapıştırıcı. Buna göre boş bırakılan yere hangi noktalama işareti konmalı ve arkasından gelen sözcük nasıl başlamalıdır?", "o": ["İki nokta, büyük harfle", "İki nokta, küçük harfle", "Nokta, küçük harfle"], "a": 1}, {"n": 37, "sec": "İKİ NOKTA", "q": "“Öğretmen ___ Kitaplarınızı açın.” konuşmasında boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["İki nokta :", "Virgül ,", "Nokta ."], "a": 0}, {"n": 38, "sec": "İKİ NOKTA", "q": "Aşağıdaki cümlelerin hangisinin sonuna, arkasından örnek geleceği için iki nokta konmalıdır?", "o": ["Çantamda şunlar var", "Çantam çok ağır", "Çantamı kim aldı"], "a": 0}, {"n": 39, "sec": "İKİ NOKTA", "q": "Aşağıdaki cümlelerin hangisinde iki nokta yanlış kullanılmıştır?", "o": ["Bahçede iki ağaç var: elma ve kiraz.", "Kardeşim: okula gitti.", "Can: Yarın görüşürüz."], "a": 1}, {"n": 40, "sec": "İKİ NOKTA", "q": "Aşağıdaki cümlelerin hangisinde iki nokta doğru kullanılmıştır?", "o": ["Sepette üç meyve var: elma, armut ve erik.", "Sepette: üç meyve var.", "Elma: armut ve erik aldık."], "a": 0}, {"n": 41, "sec": "İKİ NOKTA", "q": "Ayşe ___ Bugün çok güzel bir gün.\nAli ___ Evet, hadi bahçeye çıkalım. Bu konuşmada boş bırakılan yerlere hangi noktalama işareti konmalıdır?", "o": ["Virgül ,", "İki nokta :", "Nokta ."], "a": 1}, {"n": 42, "sec": "İKİ NOKTA", "q": "“Mevsimler dörttür ___ ilkbahar, yaz, sonbahar ve kış.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Nokta .", "İki nokta :", "Soru işareti ?"], "a": 1}, {"n": 43, "sec": "İKİ NOKTA", "q": "İki noktadan sonra cümle gelmiyorsa küçük harfle başlanır. Buna göre aşağıdakilerin hangisi doğru yazılmıştır?", "o": ["En sevdiğim renkler: Mavi ve yeşil.", "En sevdiğim renkler, Mavi ve yeşil.", "En sevdiğim renkler: mavi ve yeşil."], "a": 2}, {"n": 44, "sec": "KESME İŞARETİ", "q": "Aşağıdaki sözcüklerin hangisinde ek, kesme işaretiyle ayrılmalıdır?", "o": ["Ankarada", "bahçede", "okulda"], "a": 0}, {"n": 45, "sec": "KESME İŞARETİ", "q": "Aşağıdakilerin hangisinde kesme işareti doğru kullanılmıştır?", "o": ["Ece’nin", "kedi’nin", "okul’a"], "a": 0}, {"n": 46, "sec": "KESME İŞARETİ", "q": "Ayşe defterine şunları yazmıştır:\nI. Ayşe’nin kitabı\nII. masa’nın üstü\nIII. İstanbul’a gidiş Ayşe’nin yazdıklarından hangilerinde kesme işareti doğru kullanılmıştır?", "o": ["I ve II", "I ve III", "I, II ve III"], "a": 1}, {"n": 47, "sec": "KESME İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde kesme işaretiyle yazılması gereken bir sözcük vardır?", "o": ["Dedemin çocukluğu bir köyde geçti.", "Mustafa Kemalin çocukluğu Selanikte geçti.", "Annemin çocukluğu şehirde geçti."], "a": 1}, {"n": 48, "sec": "KESME İŞARETİ", "q": "Aşağıdakilerin hangisinde kesme işareti, sayıya gelen eki ayırmıştır?", "o": ["5’ten geriye doğru saydık.", "Mert’in kalemi kırıldı.", "Türkiye’yi çok seviyoruz."], "a": 0}, {"n": 49, "sec": "KESME İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde kesme işareti yanlış kullanılmıştır?", "o": ["Ali’nin bisikleti yeni.", "Kedi’ye süt verdim.", "Atatürk’ü çok seviyoruz."], "a": 1}, {"n": 50, "sec": "KESME İŞARETİ", "q": "Özel isimlere gelen ekler kesme işaretiyle ayrılır. Buna göre aşağıdaki cümlelerin hangisinde kesme işareti eksiktir?", "o": ["Bu yaz denize gireceğiz.", "Bu yaz dedemlere gideceğiz.", "Bu yaz Trabzona gideceğiz."], "a": 2}, {"n": 51, "sec": "KESME İŞARETİ", "q": "“Ders saat 9 ___ da başlar.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Nokta .", "Kısa çizgi -", "Kesme işareti ’"], "a": 2}, {"n": 52, "sec": "KESME İŞARETİ", "q": "“Yazın Antalya ___ ya gittik.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Kesme işareti ’", "Kısa çizgi -", "Virgül ,"], "a": 0}, {"n": 53, "sec": "TIRNAK İŞARETİ", "q": "Tırnak işareti ne için kullanılır?", "o": ["Cümleyi bitirmek için", "Başkasının sözünü aynen aktarmak için", "Soru sormak için"], "a": 1}, {"n": 54, "sec": "TIRNAK İŞARETİ", "q": "Aşağıdakilerin hangisinde tırnak işareti bir kitabın adını göstermek için kullanılmıştır?", "o": ["Dün “Sihirli Kalem” adlı kitabı bitirdim.", "Babam “Hadi gidelim.” dedi.", "Atatürk “Ne mutlu Türk’üm diyene!” demiştir."], "a": 0}, {"n": 55, "sec": "TIRNAK İŞARETİ", "q": "Öğretmenimiz derse başlarken şöyle dedi: Bugün yeni bir konuya başlıyoruz. Öğretmenin sözü tırnak işaretiyle aktarılırsa hangisi doğru olur?", "o": ["Öğretmenimiz Bugün “yeni bir konuya” başlıyoruz dedi.", "“Öğretmenimiz” Bugün yeni bir konuya başlıyoruz dedi.", "Öğretmenimiz “Bugün yeni bir konuya başlıyoruz.” dedi."], "a": 2}, {"n": 56, "sec": "TIRNAK İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde tırnak işareti doğru kullanılmıştır?", "o": ["Annem “Ellerini” yıka. dedi.", "Annem “Ellerini yıka.” dedi.", "“Annem” Ellerini yıka. dedi."], "a": 1}, {"n": 57, "sec": "TIRNAK İŞARETİ", "q": "“Bu hafta ___ Uçan Fil ___ adlı kitabı okudum.” cümlesinde boş bırakılan yerlere hangi noktalama işareti konmalıdır?", "o": ["Tırnak işareti “ ”", "Yay ayraç ( )", "Kesme işareti ’"], "a": 0}, {"n": 58, "sec": "TIRNAK İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde tırnak işareti yanlış kullanılmıştır?", "o": ["Ayşe “Hadi oynayalım!” dedi.", "“Bahçede” çiçekler açtı.", "Bu akşam “Mavi Bulut” adlı filmi izledik."], "a": 1}, {"n": 59, "sec": "TIRNAK İŞARETİ", "q": "Aşağıdaki cümlelerin hangisinde tırnak işareti kullanılmalıdır?", "o": ["Dedem her gün yürüyüş yapar.", "Dedemle yürüyüş yaptık.", "Dedem Her gün yürüyüş yapın. dedi."], "a": 2}, {"n": 60, "sec": "KISA ÇİZGİ", "q": "“İstanbul ___ Ankara treni yola çıktı.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Virgül ,", "Kısa çizgi -", "Kesme işareti ’"], "a": 1}, {"n": 61, "sec": "KISA ÇİZGİ", "q": "Aşağıdaki cümlelerin hangisinde kısa çizgi “arası” anlamı vermek için kullanılmıştır?", "o": ["Öğretmen sözcüğü ki-tap diye heceledi.", "Sözcüğü o-kul diye böldük.", "Ankara-İzmir yolu çok güzeldi."], "a": 2}, {"n": 62, "sec": "KISA ÇİZGİ", "q": "Aşağıdaki sözcüklerden hangisi hecelerine yanlış ayrılmıştır?", "o": ["o-kul", "kit-ap", "ka-lem"], "a": 1}, {"n": 63, "sec": "KISA ÇİZGİ", "q": "Kısa çizgi; satır sonuna sığmayan sözcüğü bölmek, “arası” anlamı vermek ve heceleri göstermek için kullanılır. Buna göre aşağıdakilerin hangisinde kısa çizgi yanlış kullanılmıştır?", "o": ["Ali-nin kalemi kırıldı.", "Ankara-Bursa yolu kısadır.", "Sözcüğü ka-lem-lik diye heceledik."], "a": 0}, {"n": 64, "sec": "KISA ÇİZGİ", "q": "Aşağıdaki sözcüklerden hangisi hecelerine doğru ayrılmıştır?", "o": ["kel-eb-ek", "ke-leb-ek", "ke-le-bek"], "a": 2}, {"n": 65, "sec": "KISA ÇİZGİ", "q": "“öğretmen” sözcüğü hecelerine nasıl ayrılır?", "o": ["ö-ğret-men", "öğ-ret-men", "öğr-et-men"], "a": 1}, {"n": 66, "sec": "KISA ÇİZGİ", "q": "“Bu oyun 7 ___ 9 yaş içindir.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Eğik çizgi /", "Kısa çizgi -", "Virgül ,"], "a": 1}, {"n": 67, "sec": "KISA ÇİZGİ", "q": "“Bahçede sarı bir kelebek uçuyordu.” cümlesi yazılırken “kelebek” sözcüğü satır sonuna sığmamıştır. Buna göre sözcük satır sonunda nasıl bölünmelidir?", "o": ["kele- bek", "kel- ebek", "keleb- ek"], "a": 0}, {"n": 68, "sec": "KONUŞMA ÇİZGİSİ", "q": "Konuşma çizgisi ile kısa çizgi arasındaki fark nedir?", "o": ["Konuşma çizgisi kısa çizgiden daha kısadır.", "Konuşma çizgisi kısa çizgiden daha uzundur.", "İkisi aynı uzunluktadır."], "a": 1}, {"n": 69, "sec": "KONUŞMA ÇİZGİSİ", "q": "Aşağıdaki konuşmalardan hangisi doğru yazılmıştır?", "o": ["- Ödevini yaptın mı? - Evet, yaptım.", "Ödevini yaptın mı? — Evet, yaptım. —", "— Ödevini yaptın mı? — Evet, yaptım."], "a": 2}, {"n": 70, "sec": "KONUŞMA ÇİZGİSİ", "q": "___ Günaydın çocuklar!\n___ Günaydın öğretmenim! Bu konuşmada boş bırakılan yerlere hangi noktalama işareti konmalıdır?", "o": ["Kısa çizgi -", "Konuşma çizgisi —", "Eğik çizgi /"], "a": 1}, {"n": 71, "sec": "KONUŞMA ÇİZGİSİ", "q": "Aşağıdakilerin hangisinde konuşma çizgisi doğru kullanılmıştır?", "o": ["— Nereye gidiyorsun?", "Nereye — gidiyorsun?", "Nereye gidiyorsun —?"], "a": 0}, {"n": 72, "sec": "KONUŞMA ÇİZGİSİ", "q": "Karşılıklı konuşmalarda, satır başında konuşmadan önce konan noktalama işareti hangisidir?", "o": ["Kısa çizgi -", "Eğik çizgi /", "Konuşma çizgisi —"], "a": 2}, {"n": 73, "sec": "KONUŞMA ÇİZGİSİ", "q": "1 Bugün parka gidelim mi?\n2 Olur, ben de çok isterim. Ankara 3 Bursa otobüsüne bineceğiz. Numaralı yerlerin hangilerine konuşma çizgisi konmalıdır?", "o": ["2 ve 3", "1 ve 2", "1 ve 3"], "a": 1}, {"n": 74, "sec": "ÜÇ NOKTA", "q": "“Pazardan elma, armut, ayva ___ aldık.” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Nokta .", "Üç nokta ...", "İki nokta :"], "a": 1}, {"n": 75, "sec": "ÜÇ NOKTA", "q": "“Keşke ben de sizinle gelebilseydim ___ ” cümlesinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Virgül ,", "İki nokta :", "Üç nokta ..."], "a": 2}, {"n": 76, "sec": "ÜÇ NOKTA", "q": "Üç nokta, sözün yarım kaldığını ya da sayılabilecek başka örnekler olduğunu gösterir. Buna göre aşağıdaki cümlelerin hangisinde üç nokta, sayılabilecek başka örnekler olduğunu göstermektedir?", "o": ["Sınıfta kalem, silgi, cetvel... vardı.", "Ben de seninle gelirdim ama...", "Keşke bugün kar yağsa..."], "a": 0}, {"n": 77, "sec": "ÜÇ NOKTA", "q": "Üç nokta hangi durumda kullanılır?", "o": ["Soru sormak için", "Sözcüğü hecelemek için", "Sözün yarım kaldığını göstermek için"], "a": 2}, {"n": 78, "sec": "ÜÇ NOKTA", "q": "Aşağıdaki cümlelerin hangisinin sonuna üç nokta konabilir?", "o": ["Hafta sonu parka gidecektik ama", "Hafta sonu dedemi ziyaret ettik", "Hafta sonu ne yaptın"], "a": 0}, {"n": 79, "sec": "ÜÇ NOKTA", "q": "Aşağıdaki cümlelerin hangisinde üç nokta doğru kullanılmıştır?", "o": ["Bahçede... gül açmıştı.", "Bah...çede gül açmıştı.", "Bahçede gül, lale, papatya... açmıştı."], "a": 2}, {"n": 80, "sec": "YAY AYRAÇ", "q": "Aşağıdaki cümlelerin hangisinde yay ayraç doğru kullanılmıştır?", "o": ["Ankara (başkentimiz) çok güzeldir.", "Ankara başkentimiz (çok) güzeldir.", "(Ankara) başkentimiz çok güzeldir."], "a": 0}, {"n": 81, "sec": "YAY AYRAÇ", "q": "Ece (şaşırarak): Bu kutuda ne var? Can (gülümseyerek): Açınca göreceksin! Bu metinde yay ayraç hangi amaçla kullanılmıştır?", "o": ["Konuşmayı bitirmek için", "Sayıları ayırmak için", "Konuşan kişinin hareketini göstermek için"], "a": 2}, {"n": 82, "sec": "YAY AYRAÇ", "q": "“Ali ___ gülerek ___ : Buldum!” tiyatro metninde boş bırakılan yerlere hangi noktalama işareti konmalıdır?", "o": ["Tırnak işareti “ ”", "Kısa çizgi -", "Yay ayraç ( )"], "a": 2}, {"n": 83, "sec": "YAY AYRAÇ", "q": "Yay ayraç ne için kullanılır?", "o": ["Cümledeki bir söz hakkında açıklama yapmak için", "Cümleyi bitirmek için", "Soru sormak için"], "a": 0}, {"n": 84, "sec": "YAY AYRAÇ", "q": "“Zürafa ___ en uzun boylu kara hayvanı\n___ yapraklarla beslenir.” cümlesinde boş bırakılan yerlere hangi noktalama işareti konmalıdır?", "o": ["Tırnak işareti “ ”", "Kesme işareti ’", "Yay ayraç ( )"], "a": 2}, {"n": 85, "sec": "YAY AYRAÇ", "q": "Penguen (uçamayan bir kuş) buzlu yerlerde yaşar. Bu cümlede yay ayraç içindeki söz neyi anlatmaktadır?", "o": ["Penguenin nerede yaşadığını", "Penguenin ne yediğini", "Penguenin nasıl bir hayvan olduğunu"], "a": 2}, {"n": 86, "sec": "EĞİK ÇİZGİ", "q": "Bahar geldi, çiçek açtı\nKuşlar uçtu, yuva yaptı Bu dizeler yan yana nasıl yazılır?", "o": ["Bahar geldi, çiçek açtı / Kuşlar uçtu, yuva yaptı", "Bahar geldi, çiçek açtı - Kuşlar uçtu, yuva yaptı", "Bahar geldi, çiçek açtı: Kuşlar uçtu, yuva yaptı"], "a": 0}, {"n": 87, "sec": "EĞİK ÇİZGİ", "q": "Eğik çizgi; şiirin dizelerini yan yana yazarken, adreste apartman ve daire numarasını ayırırken ve tarih yazarken kullanılabilir. Buna göre aşağıdakilerin hangisinde eğik çizgi kullanılmaz?", "o": ["Adreste apartman ve daire numarasını ayırırken", "Sözcükleri hecelerine ayırırken", "Dizeleri yan yana yazarken"], "a": 1}, {"n": 88, "sec": "EĞİK ÇİZGİ", "q": "Aşağıdakilerin hangisinde eğik çizgi doğru kullanılmıştır?", "o": ["Kar / yağıyor lapa lapa", "Kar yağıyor lapa lapa / Beyaz oldu dağ ve ova", "Kar yağıyor / lapa / lapa"], "a": 1}, {"n": 89, "sec": "EĞİK ÇİZGİ", "q": "“Gül Sokak, No: 8 ___ 2” adresinde boş bırakılan yere hangi noktalama işareti konmalıdır?", "o": ["Kesme işareti ’", "Virgül ,", "Eğik çizgi /"], "a": 2}, {"n": 90, "sec": "EĞİK ÇİZGİ", "q": "Şiirin dizeleri yan yana yazılırken dizelerin arasına hangi noktalama işareti konur?", "o": ["Eğik çizgi /", "Kısa çizgi -", "Virgül ,"], "a": 0}, {"n": 91, "sec": "KARIŞIK SORULAR", "q": "Aşağıdaki eşleştirmelerden hangisi yanlıştır?", "o": ["Nokta: Cümleyi bitirir.", "Kısa çizgi: Konuşmanın başladığını gösterir.", "Soru işareti: Soru cümlesini bitirir."], "a": 1}, {"n": 92, "sec": "KARIŞIK SORULAR", "q": "“Ayşe’nin” sözcüğündeki noktalama işareti aşağıdaki cümlelerin hangisinde de kullanılmıştır?", "o": ["Ankara-İzmir yolu uzundur.", "Ali: Merhaba!", "Saat 10’da derse başladık."], "a": 2}, {"n": 93, "sec": "KARIŞIK SORULAR", "q": "Bugün bahçede top oynadık 1 Sonra eve geldik 2 Annem bize seslendi 3 Acıktınız mı 4 Numaralı yerlerin hangisine soru işareti konmalıdır?", "o": ["4", "2", "3"], "a": 0}, {"n": 94, "sec": "KARIŞIK SORULAR", "q": "Ayşe’nin notu: Bu hafta sonu dedemlere gideceğiz 1 Dedem çok güzel masal anlatır 2 Sen de gelmek ister misin 3 Boş bırakılan yerlere sırasıyla hangi noktalama işaretleri konmalıdır?", "o": [". ? .", "? . ?", ". . ?"], "a": 2}, {"n": 95, "sec": "KARIŞIK SORULAR", "q": "Aşağıdaki cümlelerin hangisinde noktalama işaretleri doğru kullanılmıştır?", "o": ["Ali’nin çantasında kalem, silgi ve defter var.", "Alinin çantasında, kalem silgi ve defter var.", "Ali’nin çantasında kalem silgi, ve defter var?"], "a": 0}, {"n": 96, "sec": "KARIŞIK SORULAR", "q": "Aşağıdaki cümlelerin hangisinde iki farklı noktalama işareti kullanılmıştır?", "o": ["Kalemi kırmızı.", "Kalemin kırmızı mı?", "Ece’nin kalemi kırmızı."], "a": 2}, {"n": 97, "sec": "KARIŞIK SORULAR", "q": "Sevgili Ece 1\nCumartesi günü evimizde kitap okuma şenliği yapacağız. Seni de bekliyorum.\nSaat: 15.00\nAdres: Gül Sokak, No: 8/2 Davetiyede 1 numaralı yere hangi noktalama işareti konmalıdır?", "o": ["Virgül ,", "Nokta .", "Kesme işareti ’"], "a": 0}, {"n": 98, "sec": "KARIŞIK SORULAR", "q": "Can 1 yarın okula kalemini 2 silgini ve defterini getirir misin 3 Numaralı yerlere sırasıyla hangi noktalama işaretleri konmalıdır?", "o": [". , ?", ", , ?", ", , ."], "a": 1}, {"n": 99, "sec": "KARIŞIK SORULAR", "q": "Aşağıdaki cümlelerin hangisinde noktalama işareti yanlış kullanılmıştır?", "o": ["Yaşasın, kar yağıyor!", "Kitabını getirdin mi?", "Bugün hava çok güzel?"], "a": 2}, {"n": 100, "sec": "KARIŞIK SORULAR", "q": "Aşağıdaki noktalama işaretlerinden hangisi cümlenin sonuna konmaz?", "o": ["Virgül ,", "Nokta .", "Soru işareti ?"], "a": 0}];
+// ===== SABİT SORU BANKASI =====  S(ders, zorluk, soru, [DOĞRU, yanlış...], neden)
+// Kaynak: yüklenen PDF'ler. İlk şık her zaman doğru cevaptır; oyun sırasında şıklar karıştırılır.
+const BANK=[];
+function S(d,z,q,o,n){BANK.push({d:d,z:z,q:q,o:o,n:n,k:d+':s'+BANK.length});}
+
+// ---------- TÜRKÇE (4. Sınıf Türkçe testi) ----------
+S('tr',1,'“cesur” kelimesinin zıt anlamlısı aşağıdakilerden hangisidir?',['korkak','yiğit','güçlü','cömert'],'Cesur, korkusuz demektir; zıt (karşıt) anlamlısı “korkak”tır. “Yiğit” ise eş anlamlısıdır.');
+S('tr',1,'Aşağıdaki kelime çiftlerinden hangisi zıt anlamlı değildir?',['iç – öz','dolu – boş','doğru – yanlış','zor – kolay'],'“İç” ve “öz” birbirine yakın anlamlıdır. “İç”in zıt anlamlısı “dış”tır.');
+S('tr',2,'Aşağıdaki kelimelerden hangisinin eş anlamlısı yanlış verilmiştir?',['gaye – sınav','öğrenci – talebe','misafir – konuk','kısmet – nasip'],'“Gaye” amaç demektir. “Sınav”ın eş anlamlısı ise “imtihan”dır.');
+S('tr',1,'“Öğretmenimin sorduğu sorunun cevabını hemen buldum.” cümlesindeki “cevabını” kelimesinin yerine eş anlamlısı olan hangi kelime getirilebilir?',['yanıtını','sorusunu','sonucunu','konusunu'],'“Cevap” ile “yanıt” eş anlamlıdır.');
+S('tr',3,'“Cezeri, keskin zekâsı ile makineler yapmıştı.” Aşağıdaki cümlelerin hangisinde “keskin” kelimesi bu cümledeki anlamıyla kullanılmıştır?',['Keskin zekâlı öğrenci bilmeceyi hemen çözdü.','Keskin bıçakla domatesleri doğradı.','Keskin kayalar ayağımı acıttı.','Makasın ucu çok keskindi.'],'Cümlede “keskin”, “çabuk kavrayan, güçlü” anlamında (mecaz) kullanılmıştır. Diğerlerinde “iyi kesen, sivri” anlamındadır.');
+S('tr',3,'Aşağıdaki cümlelerin hangisinde terim anlamlı bir kelime kullanılmıştır?',['Üçgenin iç açıları toplamı 180 derecedir.','Annemin kalbi çok temizdir.','Bu yemeğin tadı harika olmuş.','Arkadaşım bana çok soğuk davrandı.'],'“Üçgen” ve “açı” matematik dersine ait terimlerdir. Terim, bir bilim ya da sanat dalına özgü kelimedir.');
+S('tr',2,'“Kardeşim parkta oyun oynarken kaşla göz arasında ortadan kayboldu.” Bu cümledeki “kaşla göz arasında” deyiminin anlamı nedir?',['Kimse fark etmeden, çabucak','Gözleri kamaşarak','Çok yavaş ve dikkatlice','Kaşlarını çatarak, kızgın bir şekilde'],'“Kaşla göz arasında” deyimi, çok kısa sürede ve kimse fark etmeden anlamına gelir.');
+S('tr',2,'“Zeliha yarışmada birinci olunca sevinçten ………… .” Bu cümledeki boşluğa hangi deyim getirilmelidir?',['havalara uçtu','turp gibi oldu','ayağının tozuyla geldi','ayaklarına kara sular indi'],'“Havalara uçmak”, çok sevinmek demektir.');
+S('tr',2,'“Öykü, ilaçlarını düzenli kullanıp dinlenince ………… oldu.” Bu cümledeki boşluğa hangi deyim getirilmelidir?',['turp gibi','kaşla göz arasında','can kulağıyla','yükte hafif pahada ağır'],'“Turp gibi olmak”, çok sağlıklı olmak, iyileşmek demektir.');
+S('tr',2,'Gülhan, arkadaşının doğum gününe götürdüğü hediye kalemi yolda düşürmüştü. Hemen kolundaki boncuklardan yapılmış bilekliği çıkarıp arkadaşının koluna taktı. Arkadaşı bu hediyeye çok sevindi.\nBu metne en uygun atasözü hangisidir?',['Çam sakızı çoban armağanı.','Damlaya damlaya göl olur.','Sakla samanı, gelir zamanı.','Terzi kendi söküğünü dikemez.'],'“Çam sakızı çoban armağanı” atasözü, gönülden verilen küçük hediyenin de değerli olduğunu anlatır.');
+S('tr',3,'Firdevs Hanım, gece yağan sağanak yağmurdan sonra tarlasındaki mahsullerin zarar gördüğünü görünce çok üzüldü.\nBu duruma en uygun atasözü hangisidir?',['Mal canın yongasıdır.','Çam sakızı çoban armağanı.','Damlaya damlaya göl olur.','Sakla samanı, gelir zamanı.'],'“Mal canın yongasıdır” atasözü, insanın malına gelen zararın kendi canı yanmış gibi onu üzdüğünü anlatır.');
+S('tr',2,'Kerem, kasabayı gezerken yorulup bir ağacın dibinde uyuyakalır. Rüyasında, köprü yıkılınca ırmağa düşen bir kuzuyu kendini suya atarak kurtarır. Traktör sesiyle uyanır ve mutlu bir şekilde evine döner.\nBu metnin konusu hangisidir?',['Kerem’in rüyasında ırmağa düşen kuzuyu kurtarması','Kerem’in annesine ev işlerinde yardım etmesi','Kasabadaki çocukların parkta oyun oynaması','Köprünün çok eski olduğu için yıkılması'],'Konu, metinde üzerinde en çok durulan şeydir. Metinde Kerem’in rüyasında kuzuyu kurtarması anlatılıyor.');
+S('tr',2,'“TEMİZ ENERJİ KAYNAKLARI” başlıklı, güneş paneli ve rüzgâr türbini görselleri olan bir metnin konusu hangisi olabilir?',['Güneş ve rüzgârdan çevreye zarar vermeden enerji elde edilmesi','Fabrikaların çevreyi kirletmesi','Elektriğin nasıl icat edildiği','Rüzgârın nasıl oluştuğu'],'Başlık ve görseller bize konuyu tahmin ettirir: güneş paneli ve rüzgâr türbini temiz enerji üretir.');
+S('tr',2,'En yakın dostlarım her zaman kitaplar olmuştur. Okulda, boş zamanlarımda, yolculuklarımda her an yanımdadır kitaplarım. Beni maceradan maceraya, diyardan diyara sürüklerler.\nBu metnin konusu hangisidir?',['Kitap sevgisi ve kitapların insana kattıkları','Yolculukta yapılabilecek etkinlikler','Kitapçıların çalışma saatleri','Arkadaşlarla geçirilen boş zamanlar'],'Metnin tamamında yazarın kitaplara olan sevgisi ve kitapların ona kattıkları anlatılıyor.');
+S('tr',2,'Nazlı, yiyemediği ekmeği pencerenin kenarına koyar. Öğretmeni, ekmeğin soframıza gelene kadar pek çok insanın emeğiyle hazırlandığını anlatır.\n“Ziyan Olmayan Ekmek” adlı bu metnin ana fikri hangisidir?',['Ekmeği israf etmemeli, ihtiyacımız kadar almalıyız.','Kuşları her gün beslemeliyiz.','Okulda öğretmenimizi dinlemeliyiz.','Pencere kenarına yiyecek koymamalıyız.'],'Ana fikir, metnin verdiği mesajdır. Öğretmen “Ekmeği ihtiyacımız kadar almalıyız.” diyerek israf etmemeyi öğütler.');
+S('tr',3,'Bulutlanan göklerden, / Ovalara, dağlara. / Sicim gibi yağarsın, / Susayan topraklara. / … Eksik olma üstümüzden, / Soframızda nimetsin.\n“Yağmur” şiirinin ana duygusu hangisidir?',['Yağmurun bir nimet olduğu ve ona duyulan sevgi','Yağmurda ıslanmanın verdiği üzüntü','Bulutlardan duyulan korku','Dağlara ve ovalara duyulan özlem'],'Şiirde ana fikir değil ana duygu aranır. Şair yağmura “Eksik olma, nimetsin.” diyerek sevgisini anlatır.');
+S('tr',2,'Emre bir kış günü sokakta üşümüş bir yavru kedi buldu. Kediyi montuna sarıp eve getirdi. Annesi evde bakmalarına izin verdi. Kediye “Sarman” adını verdiler.\nBu metindeki hikâye unsurlarıyla ilgili hangisi yanlıştır?',['Olay: Emre’nin kedisini kaybetmesi','Kahramanlar: Emre, annesi ve kedi','Zaman: Bir kış günü','Yer: Sokak ve Emre’nin evi'],'Metindeki olay, Emre’nin kedi bulup evine getirmesidir; kedisini kaybetmesi değil.');
+S('tr',2,'İnsanlar ilk başlarda beden diliyle, el kol hareketleriyle, mimiklerle, ateş yakarak, duman çıkararak, mağaralara resim çizerek iletişim kurmaya çalışmışlardır.\nBu metne göre hangisi insanların ilk başlarda kullandığı iletişim yollarından biri değildir?',['İnternetten mesaj göndermek','Duman çıkarmak','Mağaralara resim çizmek','El kol hareketleri yapmak'],'Metinde duman, mağara resimleri ve el kol hareketleri sayılmıştır. İnternet, teknolojinin gelişmesiyle sonradan ortaya çıkmıştır.');
+S('tr',3,'Jacob Komar dokuz yaşındayken okulda atılan eski bilgisayarları topladı. Bakımını yaparak onları çalışır hâle getirdi ve bilgisayar almaya gücü yetmeyen ailelere dağıttı.\nBu metne göre Jacob Komar ile ilgili hangisi söylenemez?',['Çekingendir.','Yeteneklidir.','Yardımseverdir.','Duyarlıdır.'],'Bilgisayarları tamir etmesi yetenekli, ailelere dağıtması yardımsever ve duyarlı olduğunu gösterir. Çekingen olduğuna dair bir bilgi yoktur.');
+S('tr',3,'Newton, cam bir prizmadan geçen ışığın kırıldığında farklı renklere ayrıldığını bulmuştur. Gökkuşakları da benzer şekilde oluşur; ancak bu kez prizmanın görevini minik yağmur damlaları üstlenir.\nBu metne göre hangisi yanlıştır?',['Gökkuşağının oluşmasında prizmanın görevini bulutlar üstlenir.','Prizmadan geçen ışık farklı renklere ayrılır.','Newton, deneylerinde cam prizma kullanmıştır.','Gökkuşağının oluşmasında yağmur damlalarının rolü vardır.'],'Metne göre prizmanın görevini bulutlar değil, minik yağmur damlaları üstlenir.');
+S('tr',2,'Aslan, fırtınada sürüklenen fareyi kurtarır. Günlerden bir gün aslan, avcıların kurduğu tuzağa düşer. Fare, tuzağın iplerini kemirerek aslanı kurtarır.\n“Aslan ile Fare” adlı metnin ana fikri hangisidir?',['Yapılan iyilik boşa gitmez, iyilik yapan iyilik bulur.','Güçlü olan her zaman kazanır.','Ormanda fırtınalar çok tehlikelidir.','Küçükler büyüklere yardım edemez.'],'Aslanın yaptığı iyilik, farenin onu kurtarmasıyla karşılık bulmuştur: İyilik yapan iyilik bulur.');
+S('tr',2,'Kazanlar kuruldu. Domatesler biberlerle buluştu, kilolarca soğan doğrandı. Babaanne, karışımı yoğurt ve unla birleştirip yoğurdu. Hamur günlerce dinlendi, sonra kurutuldu. Komşular kuruyan hamurları hep birlikte ovaladı.\nBu metne en uygun başlık hangisidir?',['Tarhana Zamanı','Kuyudaki Tilki','Okul Gezisi','Deniz Kenarında'],'Metinde tarhananın yapılışı anlatılıyor. Başlık, metnin konusunu yansıtmalıdır.');
+S('tr',2,'Kendini çok uyanık sanan tilki dede, kuyunun dibinde bembeyaz, yağlı bir kuyruk görmüş. Onu yemek için kendini tutamayıp “cup” diye kuyuya atlamış. Ne yazık ki kırılmadık yeri kalmamış.\nBu metne en uygun başlık hangisidir?',['Açgözlü Tilki','Tarhana Zamanı','Tilkinin Yeni Evi','Ormanın Kralı Aslan'],'Tilki, açgözlülüğü yüzünden düşünmeden kuyuya atlamış ve zarar görmüştür.');
+S('tr',3,'Aşağıdakilerden hangisi hikâye edici metinlerin özelliklerinden biri değildir?',['Dizelerden ve kıtalardan oluşur.','Olaylar, kahramanların başından geçer.','Olayların geçtiği bir yer ve zaman vardır.','Olaylar belli bir sıra içinde anlatılır.'],'Dize ve kıtalardan oluşan metin türü şiirdir. Hikâye edici metinlerde olay, kahraman, yer ve zaman bulunur.');
+S('tr',3,'Balıklar da uyur ama balıkların göz kapakları yoktur. Bu nedenle uyurken gözlerini kapatmaz. Bazı balıklar uyurken suyun dibine batar veya kayalıkların arasına gizlenir.\nBu metnin türü hangisidir?',['Bilgilendirici metin','Hikâye edici metin','Şiir','Masal'],'Metin bir olay anlatmıyor, balıkların uykusu hakkında gerçek bilgiler veriyor. Bu yüzden bilgilendirici metindir.');
+S('tr',3,'“İnsanlar adaya yerleşmeye başlayınca dodoların yaşamları tehlikeye giriyor. Dodoların sayısı yavaş yavaş azalıyor. 1681 yılında da nesilleri tümüyle tükeniyor.”\nDodo kuşunu anlatan bir metinden alınan bu bölüm, metnin hangi bölümüdür?',['Sonuç','Giriş','Gelişme','Başlık'],'Sonuç bölümü; duygu, düşünce ve olayların toplanıp sonuca bağlandığı bölümdür. Burada dodoların neslinin tükenmesiyle konu sonuca bağlanıyor.');
+S('tr',3,'Bir metnin giriş bölümüyle ilgili aşağıdakilerden hangisi doğrudur?',['Kahramanlar ve olayın geçtiği yer tanıtılır.','Metnin en uzun ve en ayrıntılı bölümüdür.','Duygu, düşünce ve olaylar sonuca bağlanır.','Konuyla ilgili örnekler ve görüşler verilir.'],'Giriş bölümünde konu, kahramanlar ve yer tanıtılır. En uzun ve ayrıntılı bölüm gelişme bölümüdür.');
+S('tr',1,'Hasan; beyaz tenli, kahverengi gözlü, uzun boylu, on üç yaşında bir çocuktu. Biraz kilolu olduğu için koşmakta zorlanıyordu.\nBu metne göre hangisi Hasan’ın fiziksel özelliklerinden biri değildir?',['Kısa boylu olması','Kahverengi gözlü olması','Beyaz tenli olması','Biraz kilolu olması'],'Metinde Hasan’ın uzun boylu olduğu söyleniyor.');
+S('tr',1,'Annesi, Hasan’a neden hiçbir sorumluluk almadığını sorar. Hasan: “Anne, ben sorumluluklarımı yerine getirirken hata yapmaktan korkuyorum. Bu yüzden yapmamayı tercih ediyorum.” der.\nHasan’ın sorumluluk almamasının nedeni nedir?',['Hata yapmaktan korkması','Annesine kızgın olması','Tarlada çalışmayı sevmemesi','Çok yorgun olması'],'Hasan nedenini kendisi söylüyor: “Hata yapmaktan korkuyorum.”');
+S('tr',3,'İki dosttan biri gece yarısı dostunun konağına koşmuş. Dostu, elinde para kesesiyle inmiş: “İhtiyacın varsa al şu keseyi.” demiş. Öteki: “Hiçbir şeyim eksik değil. Rüyamda seni düşünceli gördüm, başın dertte olmasın diye koşup geldim.” demiş.\nBu metinden hangisine ulaşılamaz?',['Dostumuz olmazsa ne yapacağımızı bilemeyiz.','Dostlar birbirini çok sever.','Dostlar birbirinin yardımına koşar.','Dostlar birbirinin ihtiyacını karşılar.'],'Metinde dostların sevgisi, yardıma koşması ve ihtiyaç karşılaması var; “dostumuz olmazsa ne yapacağımızı bilemeyiz” düşüncesi yok.');
+S('tr',2,'Hayvanların mutlu yaşadığı ormanı insanlar keşfetmiş. Ağaçları kesmeye, hayvanları avlamaya ve kafeslere kapatmaya başlamışlar. Ormanın huzuru kaçmış.\n“Mutluluk Ormanı” adlı metindeki problem hangisidir?',['İnsanların ormana ve hayvanlara zarar vermesi','Hayvanların birbirini kıskanması','Ormanda şenlik düzenlenmemesi','Aslanın toplantıya geç kalması'],'Ormanın huzurunu bozan şey, insanların ağaçları kesip hayvanları avlamasıdır.');
+S('tr',2,'Kaz gibi bazı kuşlar V şeklinde sıralanarak göç ederler. Böylelikle tüm sürü için enerji tasarrufu sağlanmış olur. Liderliği bütün kuşlar sırayla alır.\nBu metne göre kazların V şeklinde uçmasının amacı nedir?',['Enerji tasarrufu sağlamak','Daha çok yiyecek bulmak','Avcılardan saklanmak','Lider kuşu belirlemek'],'Metinde “Böylelikle tüm kaz sürüsü için enerji tasarrufu sağlanmış olur.” deniyor.');
+S('tr',2,'Kuşlar göç etmeden önce vücutlarında, yolculuk boyunca kendilerine yakıt sağlayacak olan yağ tabakaları oluştururlar.\nBu metne göre kuşların göçten önce yağ tabakası oluşturmasının nedeni nedir?',['Yolculuk boyunca kendilerine yakıt sağlamak','Avcılardan korunmak','Sürünün lideri olmak','Daha yavaş uçmak'],'Metne göre yağ tabakası, yolculuk boyunca kuşlara yakıt (enerji) sağlar.');
+S('tr',3,'1. Metin: Hüseyin dede 80 yaşında, bastonla yürüyen, güler yüzlü bir gazidir. Millî bayramlarda üniformasını giyip törene gider.\n2. Metin: Mustafa amca 60 yaşında, çevik ve ciddi bir subaydır. Millî bayramlardaki coşkusu vatanını ne kadar sevdiğini gösterir.\nİki karakterin ortak özelliği hangisidir?',['İkisi de vatanını çok sever.','İkisi de güler yüzlüdür.','İkisi de bastonla yürür.','İkisi de aynı yaştadır.'],'İkisi de millî bayramlara coşkuyla katılır; bu, vatan sevgilerini gösterir. Diğer özellikler yalnızca birine aittir.');
+S('tr',3,'Hüseyin dede, vatanımızı savunurken yaralanmış bir gazidir. Bayramlarda çocuklara harçlık verir. Mustafa amca ise üniformasıyla dolaşan bir subaydır ve bayramlarda çocuklara oyuncak dağıtır.\nHüseyin dedeyi Mustafa amcadan ayıran özellik hangisidir?',['Savaşta yaralanmış bir gazi olması','Millî bayramlara önem vermesi','Çocuklara bir şeyler vermesi','Üniforma giymesi'],'İkisi de bayramlarda çocuklara bir şeyler verir. Yalnızca Hüseyin dede savaşta yaralanmış bir gazidir.');
+S('tr',2,'Aşağıdaki cümlelerden hangisi hayalî bir öge içerir?',['Devler bulutların üzerinde dans etmeye başlamış.','Çocuklar denizde yüzmeye gitmiş.','Balıklar denizin derinliklerine dalmış.','Kuşlar ağacın dalına konmuş.'],'Devlerin bulutların üzerinde dans etmesi gerçek hayatta olamaz; bu hayalî bir ögedir.');
+S('tr',3,'Resim yarışmasına, PASTEL BOYA ile yapılmış resimler 1 Ocak – 18 Şubat tarihleri arasında yüklenerek katılınabilir.\n• Eray: sulu boya, 16 Şubat  • Handan: pastel boya, 10 Şubat  • Sude: pastel boya, 19 Şubat\n• Yiğit: pastel boya, 26 Ocak  • Emre: kuru boya, 3 Ocak  • Nazlı: pastel boya, 3 Ocak\nKatılım şartlarını yerine getiren öğrenciler hangileridir?',['Yiğit, Nazlı, Handan','Eray, Sude, Emre','Sude, Yiğit, Nazlı','Emre, Nazlı, Handan'],'İki şart var: pastel boya ve 1 Ocak – 18 Şubat arası. Eray ve Emre pastel boya kullanmamış, Sude ise 19 Şubat’ta geç yüklemiştir.');
+S('tr',2,'Dizelerinin ilk harfleri yukarıdan aşağıya okunduğunda bir kelime oluşan şiirlere ne ad verilir?',['Akrostiş','Masal','Fıkra','Bilmece'],'İlk harfleri alt alta bir kelime oluşturan şiirlere akrostiş denir.');
+S('tr',3,'Teleskop hakkında araştırma yapıp bilgilendirici bir metin yazacak olan Ece, aşağıdakilerden hangisini yapmamalıdır?',['Metnine hayalî olaylar ve kahramanlar eklemek','Güvenilir kaynaklardan bilgi toplamak','Bilgileri açık ve anlaşılır bir dille yazmak','Metnine uygun bir başlık koymak'],'Bilgilendirici metinler gerçek bilgilere dayanır; hayalî olay ve kahramanlar hikâye ve masallarda bulunur.');
+S('tr',3,'Bir okulda resim, öykü, şiir, şarkı ve fotoğraf yarışmalarına katılım oranları %35, %25, %15, %15 ve %10’dur.\n• Resim yarışmasına katılanlar öykü yarışmasına katılanlardan fazladır.\n• Şiir ve şarkı yarışmalarına katılım oranı eşittir.\n• En az katılım fotoğraf yarışmasına olmuştur.\nKatılım en çoktan en aza sıralandığında 2. sırada hangi yarışma yer alır?',['Öykü','Resim','Şiir','Fotoğraf'],'Şiir = şarkı = %15, fotoğraf en az = %10. Kalan %35 ve %25’ten büyüğü resim, küçüğü öyküdür. Sıralama: resim, öykü… 2. sırada öykü vardır.');
+S('tr',2,'“Bugün dersimizi on-line işledik.” cümlesindeki “on-line” kelimesinin Türkçe karşılığı hangisidir?',['çevrim içi','tam gün','oturum','kendiliğinden'],'“On-line” kelimesinin Türkçe karşılığı “çevrim içi”dir.');
+S('tr',2,'“Yarışma kurallarına uymayanlar diskalifiye olacak.” Bu cümlede yabancı kelime yerine Türkçe karşılığı kullanılırsa cümle nasıl olur?',['Yarışma kurallarına uymayanlar yarış dışı bırakılacak.','Yarışma kurallarına uymayanlar ödül alacak.','Yarışma kurallarına uymayanlar birinci olacak.','Yarışma kurallarına uymayanlar takıma alınacak.'],'“Diskalifiye olmak”, yarış dışı bırakılmak demektir.');
+S('tr',3,'Aşağıdaki yabancı kelimelerden hangisinin Türkçe karşılığı yanlış verilmiştir?',['aktivite – çevrim içi','seans – oturum','full-time – tam gün','spontane – kendiliğinden'],'“Aktivite” kelimesinin Türkçe karşılığı “etkinlik”tir. “Çevrim içi” ise “on-line” kelimesinin karşılığıdır.');
+S('tr',2,'Kütüphane üyelik formunda “*” işaretli alanların mutlaka doldurulması gerekir. Formdaki alanlar: T.C. Kimlik Numarası*, Adı Soyadı*, Doğum Tarihi, Adresi, Cep Telefonu*, e-posta Adresi.\nBuna göre hangisinin yazılması zorunlu değildir?',['e-posta adresi','Adı soyadı','Cep telefonu','T.C. kimlik numarası'],'Yıldız (*) işareti olmayan alanlar zorunlu değildir: doğum tarihi, adres ve e-posta adresi.');
+// Kasım tekrar etkinlikleri (mecaz anlam)
+S('tr',3,'Aşağıdaki cümlelerin hangisinde mecaz anlamlı bir söz YOKTUR?',['Karpuzu kesip tabağa koydu.','Gazetenin usta kalemlerinden biriydi.','Köydeki tatil burnumdan geldi.','Evin tüm işleri anneme yıkıldı.'],'“Karpuzu kesmek” gerçek anlamdır. “Usta kalem” (yazar), “burnundan gelmek” ve “işlerin birine yıkılması” mecaz anlamlıdır.');
+S('tr',3,'Aşağıdaki cümlelerin hangisinde mecaz anlamlı bir söz vardır?',['Sıcak kalpli insanlar oturur bu mahallede.','Dikdörtgenin karşılıklı kenarları eşittir.','Kör testereyle odun kesiyordu.','Dünkü film çok güzeldi.'],'“Sıcak kalpli” sözünde “sıcak”, gerçek anlamından uzaklaşıp “sevecen, cana yakın” anlamında kullanılmıştır.');
+S('tr',1,'“cömert” kelimesinin zıt anlamlısı hangisidir?',['cimri','zengin','iyiliksever','çalışkan'],'Cömert, elindekini paylaşmayı seven demektir; zıt anlamlısı “cimri”dir.');
+S('tr',1,'“çalışkan” kelimesinin zıt anlamlısı hangisidir?',['tembel','başarılı','hızlı','akıllı'],'“Çalışkan” kelimesinin zıt anlamlısı “tembel”dir.');
+S('tr',1,'Aşağıdaki sözcüklerden hangisi hecelerine doğru ayrılmıştır?',['tor-na-vi-da','torn-a-vi-da','to-rna-vi-da','tor-nav-i-da'],'Türkçede her hecede bir ünlü bulunur ve iki ünlü arasındaki tek ünsüz sonraki heceye geçer: tor-na-vi-da.');
+S('tr',1,'“telefon” sözcüğündeki sesli (ünlü) harfler hangileridir?',['e - e - o','t - l - f - n','e - o - n','t - e - l'],'Türkçede sesli harfler a, e, ı, i, o, ö, u, ü’dür. “Telefon” sözcüğünde e, e, o ünlüleri vardır.');
+
+// ---------- FEN BİLİMLERİ (Hap bilgiler + Kasım tekrar) ----------
+S('fen',1,'Dünya’nın kendi ekseni etrafında bir tam dönüşü ne kadar sürer?',['24 saat','12 saat','1 ay','1 yıl'],'Dünya kendi ekseni etrafındaki dönüşünü 24 saatte (1 günde) tamamlar.');
+S('fen',1,'Dünya’nın Güneş etrafında bir tam dolanımı ne kadar sürer?',['1 yıl','24 saat','1 ay','1 hafta'],'Dünya, Güneş etrafındaki dolanımını 1 yılda (365 gün 6 saatte) tamamlar.');
+S('fen',1,'Gece ve gündüzün oluşmasının nedeni hangisidir?',['Dünya’nın kendi ekseni etrafında dönmesi','Dünya’nın Güneş etrafında dolanması','Ay’ın Dünya etrafında dolanması','Güneş’in Dünya etrafında dönmesi'],'Dünya’nın dönme hareketi sonucu gece ve gündüz oluşur. Güneş’e dönük yüzde gündüz, diğer yüzde gece yaşanır.');
+S('fen',1,'Mevsimlerin oluşmasının nedeni hangisidir?',['Dünya’nın Güneş etrafında dolanması','Dünya’nın kendi ekseni etrafında dönmesi','Bulutların hareket etmesi','Ay’ın Dünya etrafında dolanması'],'Dünya’nın Güneş etrafındaki dolanma hareketi sonucu mevsimler oluşur.');
+S('fen',2,'Dünya kendi ekseni etrafında hangi yönde döner?',['Batıdan doğuya','Doğudan batıya','Kuzeyden güneye','Güneyden kuzeye'],'Dünya, kendi ekseni etrafında batıdan doğuya doğru döner.');
+S('fen',1,'Geçmişte yaşamış bitki ve hayvanların taşlaşmış kalıntılarına ne denir?',['Fosil','Maden','Mineral','Kayaç'],'Fosiller, geçmişte yaşamış canlıların taşlaşmış kalıntılarıdır.');
+S('fen',1,'Ekonomik değeri olan kayaç ve minerallere ne denir?',['Maden','Fosil','Çakıl','Toprak'],'Ekonomik değeri olan kayaç ve minerallere maden denir.');
+S('fen',2,'Kayaçların yapısını oluşturan, doğada kendiliğinden oluşan doğal maddelere ne denir?',['Mineral','Maden','Fosil','Lav'],'Mineraller kayaçların yapısını oluşturur ve doğada kendiliğinden oluşur.');
+S('fen',1,'Üzerinde canlıların yaşadığı; taş, toprak ve kayaçlardan oluşan Dünya katmanı hangisidir?',['Yer kabuğu','Çekirdek','Magma','Hava küre'],'Yer kabuğu, üzerinde yaşadığımız, taş, toprak ve kayaçlardan oluşan katmandır.');
+S('fen',2,'Aşağıdakilerden hangisi ekonomik değeri olan bir KAYAÇTIR?',['Mermer','Bor','Bakır','Demir'],'Mermer bir kayaçtır. Bor, krom, elmas, bakır, demir ve kükürt ise mineraldir.');
+S('fen',2,'Fosil oluşumu sırasında aşağıdaki olaylardan hangisi EN ÖNCE gerçekleşir?',['Canlı ölür ve kalıntıları toprağa gömülür.','Üst tabakalar aşınır ve fosil yeryüzüne çıkar.','Tabakalar arasında kalan kalıntılar fosilleşir.','Üst üste gelen taş ve toprak tabakaları kalıntıları örter.'],'Sıra şöyledir: canlı ölür ve gömülür → tabakalar kalıntıyı örter → kalıntı zamanla fosilleşir → tabakalar aşınır, fosil ortaya çıkar.');
+S('fen',3,'Fosil oluşumu sırasında aşağıdaki olaylardan hangisi EN SON gerçekleşir?',['Üst tabakalar aşınır ve fosil yeryüzüne çıkar.','Canlı öldükten sonra kalıntıları toprağa gömülür.','Üst üste gelen taş ve toprak tabakaları kalıntıları örter.','Tabakalar arasında kalan kalıntılar fosilleşir.'],'Fosilleşme tamamlandıktan çok sonra üst tabakalar aşınır ve fosil yeryüzüne çıkar.');
+S('fen',2,'Fosiller bize en çok hangi konuda bilgi verir?',['Geçmişte yaşamış canlılar ve yaşadıkları ortamlar','Yarınki hava durumu','Madenlerin fiyatları','Dünya’nın dönme hızı'],'Fosiller sayesinde geçmişte yaşamış canlılar ve yaşadıkları ortamlar hakkında bilgi ediniriz.');
+S('fen',2,'Kemiklerimizin ve dişlerimizin güçlenmesi için en çok hangi besin içeriği gereklidir?',['Mineraller','Yağlar','Şeker','Tuz'],'Mineraller (özellikle kalsiyum) kemik ve dişlerin yapısında bulunur ve onları güçlendirir.');
+S('fen',2,'Kalsiyum minerali en çok aşağıdaki besinlerin hangisinde bulunur?',['Süt ve süt ürünleri','Şekerleme','Gazlı içecekler','Cips'],'Kalsiyum, süt ve süt ürünlerinde (yoğurt, peynir) bol miktarda bulunur.');
+S('fen',2,'Su, vitamin ve mineraller hangi besin grubunda yer alır?',['Düzenleyici besinler','Enerji verici besinler','Yapıcı ve onarıcı besinler','Yağlar'],'Su, vitamin ve mineraller vücudumuzun düzenli çalışmasını sağlar; düzenleyici besin maddeleridir.');
+S('fen',3,'Türkiye’de öğle vakti gündüz yaşanırken Dünya’nın tam karşı tarafındaki bir ülkede gece yaşanmasının nedeni hangisidir?',['Dünya kendi ekseni etrafında dönerken yalnızca Güneş’e dönük yüzünün aydınlanması','Dünya’nın Güneş etrafında 1 yılda dolanması','Mevsimlerin her ülkede farklı yaşanması','Güneş’in geceleri sönmesi'],'Dünya dönerken Güneş’e dönük yüzünde gündüz, diğer yüzünde gece olur. Bu, dönme hareketinin sonucudur.');
+S('fen',3,'Dünya, Güneş etrafında 1 kez dolanırken kendi ekseni etrafında yaklaşık kaç kez döner?',['365','24','12','30'],'Bir dolanım 1 yıl (yaklaşık 365 gün) sürer. Dünya her gün kendi ekseni etrafında 1 kez döndüğü için yaklaşık 365 kez döner.');
+S('fen',3,'Madenlerle ilgili “Kullanıldıktan sonra yenilenmeyen kaynaklardır.” bilgisinden hangi sonuç çıkarılır?',['Madenleri tasarruflu kullanmalı ve geri dönüştürmeliyiz.','Madenler hiç bitmez, istediğimiz kadar harcayabiliriz.','Madenler her yıl yeniden oluşur.','Madenleri kullanmamalıyız.'],'Yenilenmeyen kaynaklar tükenebilir. Bu yüzden bilinçli kullanmak ve geri dönüşüm yapmak gerekir.');
+S('fen',3,'Fosilleri inceleyen bilim insanlarına ne ad verilir?',['Paleontolog (fosil bilimci)','Arkeolog','Astronot','Meteorolog'],'Fosilleri inceleyenlere paleontolog (fosil bilimci) denir. Arkeologlar ise eski insanlardan kalan eserleri inceler.');
+S('fen',2,'Madenler kullanıma nasıl hazır hâle gelir?',['Yer altından veya üstünden çıkarılıp işlenerek','Fosillerden toplanarak','Yağmur suyuyla yıkanarak','Kendiliğinden, hiçbir işlem görmeden'],'Madenler yer altından veya yer üstünden çıkarılır, sonra işlenerek kullanılabilir hâle getirilir.');
+S('fen',1,'Aşağıdakilerden hangisi Dünya’nın dolanma hareketinin sonucunda oluşur?',['İlkbahar, yaz, sonbahar ve kış','Gece ve gündüz','Rüzgâr','Gökkuşağı'],'Dünya’nın Güneş etrafında dolanması sonucu mevsimler (ilkbahar, yaz, sonbahar, kış) oluşur.');
+
+// ---------- İNGİLİZCE (Kasım Ara Tatil kitapçığı, test bölümü) ----------
+S('ing',1,'This is an ______ .',['eraser','desk','pencil','ruler'],'Sesli harfle başlayan kelimelerin önüne “an” gelir: an eraser. Diğerleri “a” alır.');
+S('ing',2,'Which one is correct?',['an eraser','a eraser','an desk','an ruler'],'“an” sesli harfle (a, e, i, o, u) başlayan kelimelerden önce kullanılır: an eraser.');
+S('ing',1,'Which one is NOT a classroom object?',['banana','desk','board','ruler'],'Banana (muz) bir meyvedir; sınıf eşyası değildir.');
+S('ing',1,'A student is at the door.\n“______ I come in?”',['May','Am','Is','Are'],'İzin isterken “May I …?” kalıbı kullanılır: May I come in? (İçeri girebilir miyim?)');
+S('ing',2,'A: Can I go out?\nB: ______ , not right now.',['Sorry','Sure','Here','Yes'],'İzin vermezken “Sorry, not right now.” (Üzgünüm, şimdi olmaz.) denir.');
+S('ing',2,'A: Give me the book, please.\nB: Sure. ______',['Here you are.','May I come?','I’m nine.','Turn it off.'],'Bir şeyi verirken “Here you are.” (Buyur.) denir.');
+S('ing',1,'It is dark. “______ on the lights, please.”',['Turn','Give','Come','Go'],'“Turn on the lights” ışıkları aç demektir.');
+S('ing',2,'A: Can I take your eraser?\nB: ______ (✓ izin veriyor)',['Yes, you can.','Sorry, not right now.','No, I’m not.','Close the door.'],'İzin verirken “Yes, you can.” (Evet, alabilirsin.) denir.');
+S('ing',3,'Which one is a request? (rica)',['Close the window, please.','Can I go out?','May I come in?','May I join you?'],'“Close the window, please.” bir ricadır. “Can I…?” ve “May I…?” ile başlayanlar izin istemedir.');
+S('ing',3,'Which one is asking for permission? (izin isteme)',['Can I stay here?','Open the door, please.','Turn off the lights.','Look at the board.'],'“Can I …?” kalıbı izin istemek için kullanılır. Diğerleri rica/emir cümlesidir.');
+S('ing',2,'Your friends are playing a game.\n“May I ______ you?”',['join','turn','clean','open'],'“May I join you?” Size katılabilir miyim? demektir.');
+S('ing',1,'“Raise your ______ .”',['hand','board','door','window'],'“Raise your hand.” Elini kaldır demektir.');
+S('ing',2,'“Say that ______ , please.”',['again','open','on','out'],'“Say that again, please.” Lütfen tekrar söyle demektir.');
+S('ing',2,'Put the words in order:\nthe / please / Close / door / ,',['Close the door, please.','The door close, please.','Please door the close.','Door close the, please.'],'Rica cümlesi fiille başlar: Close the door, please. (Lütfen kapıyı kapat.)');
+S('ing',2,'Put the words in order:\nI / May / leave / now / ?',['May I leave now?','I may leave now?','Now may leave I?','Leave I may now?'],'İzin sorusu “May I …?” ile başlar: May I leave now?');
+S('ing',3,'A: ______\nB: Yes, you can go out.',['Can I go out?','May I come in?','Give me the pen.','Turn on the lights.'],'Cevap “Evet, dışarı çıkabilirsin.” olduğuna göre soru “Can I go out?” olmalıdır.');
+S('ing',2,'“Turn on the lights.” ↔ “Turn ______ the lights.” (zıt anlamlısı)',['off','in','out','at'],'“Turn on” aç, “turn off” kapat demektir.');
+S('ing',2,'“Of course.” = ______',['Sure.','Sorry.','No.','Not now.'],'“Of course” ve “Sure” ikisi de “Tabii ki” anlamına gelir.');
+S('ing',2,'“Look ______ the board.”',['at','in','on','to'],'“Look at …” bir şeye bakmak demektir: Look at the board. (Tahtaya bak.)');
+S('ing',3,'A: Can I use your ruler?\nB: Sorry, ______ .',['not right now','here you are','yes, you can','of course'],'“Sorry” ile başlayan cevap olumsuzdur: Sorry, not right now.');
+S('ing',3,'Which spelling is correct? (40)',['forty','fourty','fortie','fourtee'],'40 “forty” şeklinde yazılır; “four”daki “u” harfi düşer.');
+S('ing',1,'A: How old are you?\nB: ______',['I’m nine.','I’m in 4-A.','Here you are.','Yes, you can.'],'“How old are you?” Kaç yaşındasın? demektir. Cevap yaş bildirir: I’m nine.');
+S('ing',2,'A: What class are you in?\nB: ______',['I’m in 4-B.','I’m ten.','Sure.','Sit down.'],'“What class are you in?” Hangi sınıftasın? demektir: I’m in 4-B.');
+S('ing',1,'Which one is NOT a number?',['eraser','eleven','twenty','seven'],'Eraser “silgi” demektir; sayı değildir.');
+S('ing',2,'A: May I come in?\nB: ______',['Yes, come in.','I’m ten.','Twenty.','Pencil case.'],'“İçeri girebilir miyim?” sorusuna “Yes, come in.” (Evet, gir.) cevabı verilir.');
+S('ing',2,'“Put your pencils in your ______ .”',['pencil case','dustbin','board','door'],'Kalemler kalem kutusuna (pencil case) konur.');
+S('ing',3,'A: Can I stay here?\nB: ______ (✗ izin vermiyor)',['Sorry, not right now.','Yes, you can.','Sure, here you are.','Of course.'],'İzin vermeyen cevap: Sorry, not right now. (Üzgünüm, şimdi olmaz.)');
+S('ing',2,'“May I leave now?” ne demektir?',['Şimdi gidebilir miyim?','İçeri girebilir miyim?','Burada kalabilir miyim?','Silgini alabilir miyim?'],'leave: ayrılmak, gitmek; now: şimdi. “May I leave now?” Şimdi gidebilir miyim?');
+S('ing',2,'“May I join you?” ne demektir?',['Size katılabilir miyim?','Dışarı çıkabilir miyim?','Kitabı verir misin?','Işıkları açar mısın?'],'join: katılmak. “May I join you?” Size katılabilir miyim?');
+S('ing',2,'“Turn on the lights, please.” ne demektir?',['Lütfen ışıkları aç.','Lütfen ışıkları kapat.','Lütfen kapıyı aç.','Lütfen tahtaya bak.'],'turn on: açmak, lights: ışıklar.');
+S('ing',1,'“a desk, a ruler, a board … but ___ eraser”',['an','a','two','is'],'Eraser sesli harfle başladığı için “an eraser” denir.');
+
+// ---------- DİN KÜLTÜRÜ (1. Ünite: Günlük Hayattaki Dinî İfadeler) ----------
+S('din',1,'İlk insan ve ilk peygamber kimdir?',['Hz. Âdem','Hz. Muhammed','Hz. İbrahim','Hz. Musa'],'İlk insan Hz. Âdem, aynı zamanda Allah’ın peygamber olarak görevlendirdiği ilk kişidir.');
+S('din',1,'Son peygamber kimdir?',['Hz. Muhammed','Hz. Âdem','Hz. İsa','Hz. Nuh'],'Son peygamber Hz. Muhammed’dir (s.a.v.).');
+S('din',2,'Şükrün zıddı (karşıtı) aşağıdakilerden hangisidir?',['Nankörlük','Sabır','Hamd','Sevap'],'Şükür, nimetler için Allah’a teşekkür etmektir. Zıddı nankörlüktür.');
+S('din',2,'Allah’ın adı anıldığında söylenen “(c.c.)” kısaltmasının anlamı hangisidir?',['Yüceler yücesi','Allah’ın elçisi','Allah kabul etsin','Esenlik üzerine olsun'],'(c.c.), “celle celalühü” sözünün kısaltmasıdır; “Yüceler yücesi” demektir.');
+S('din',2,'Hz. Muhammed’in adı anılınca söylenen “s.a.v.” kısaltmasının açılımı hangisidir?',['Sallallahu aleyhi ve sellem','Selamün aleyküm ve rahmetullah','Sübhanallahi ve bihamdihi','Celle celalühü'],'“s.a.v.”, “Sallallahu aleyhi ve sellem” demektir. Peygamberimize dua ve selam için söylenir.');
+S('din',2,'“Allah’tan başka ilah yoktur, Hz. Muhammed Allah’ın elçisidir.” anlamına gelen söz hangisidir?',['Kelime-i tevhid','Besmele','Tekbir','Salavat'],'Kelime-i tevhid: “Lâ ilâhe illallah Muhammedün resûlullah.”');
+S('din',3,'“Şahitlik ederim ki Allah’tan başka ilah yoktur. Yine şahitlik ederim ki Hz. Muhammed Allah’ın kulu ve elçisidir.” anlamına gelen söz hangisidir?',['Kelime-i şehadet','Kelime-i tevhid','Sübhaneke duası','Euzü besmele'],'İçinde “şahitlik ederim” (eşhedü) ifadesi geçen söz kelime-i şehadettir.');
+S('din',2,'“İnsanlara teşekkür etmeyi bilmeyen Allah’a da şükredemez.” hadisinden hangi sonuç çıkarılır?',['Bize iyilik yapan insanlara teşekkür etmeliyiz.','Yalnızca büyüklerimize teşekkür etmeliyiz.','Teşekkür etmek gereksizdir.','Yalnızca hediye alınca teşekkür edilir.'],'Hadis, insanlara teşekkür etmenin Allah’a şükretmenin bir parçası olduğunu öğretir.');
+S('din',2,'Birbirine selam veren insanlar karşısındakine hangi mesajı vermiş olurlar?',['Bana güvenebilirsin, benden sana zarar gelmez.','Seninle konuşmak istemiyorum.','Acelem var, sonra görüşürüz.','Ben senden daha büyüğüm.'],'Selam; barış, esenlik, huzur ve güven anlamına gelir. Selam veren “Benden sana zarar gelmez.” demiş olur.');
+S('din',1,'İyilik yapmak ve yalan söylemek için sırasıyla hangisi söylenir?',['Sevaptır – günahtır','Günahtır – sevaptır','Haramdır – helaldir','Günahtır – günahtır'],'İyilik yapmak sevaptır; yalan söylemek günahtır.');
+S('din',3,'Kurban Bayramı arifesinde sabah namazında başlayıp bayramın dördüncü günü ikindi namazına kadar her farz namazdan sonra söylenen tekbirlere ne denir?',['Teşrik (bayram) tekbirleri','Salavat','Kelime-i tevhid','Euzü besmele'],'Kurban Bayramı’nda farz namazlardan sonra söylenen tekbirlere teşrik tekbirleri denir.');
+S('din',3,'Sübhaneke duasındaki “ve celle senâük” bölümü hangi namazda okunur?',['Sadece cenaze namazında','Her namazda','Sadece bayram namazında','Sadece cuma namazında'],'“Ve celle senâük” (Senin övgün yücedir) bölümü yalnızca cenaze namazında okunur.');
+S('din',3,'“Allah’ım! Sen eksik sıfatlardan uzaksın. Seni daima överim. Senin adın mübarektir. Senden başka ilah yoktur.” anlamına gelen dua hangisidir?',['Sübhaneke duası','Fatiha suresi','Salli duası','Barik duası'],'Bu, namaza başlarken okunan Sübhaneke duasının anlamıdır.');
+S('din',3,'“Rabb’imiz! Yalnızca sana kulluk eder ve yalnızca senden yardım dileriz. Bizleri doğru yola ilet.” anlamındaki ayetler hangi surede geçer?',['Fatiha suresi','Sübhaneke duası','Âmentü duası','Salli duası'],'Bu ayetler Kur’an-ı Kerim’in ilk suresi olan Fatiha suresinde yer alır.');
+S('din',3,'“Allah’a, meleklerine, kitaplarına, peygamberlerine, ahiret gününe, kadere inandım.” anlamına gelen dua hangisidir?',['Âmentü duası','Sübhaneke duası','Fatiha suresi','Barik duası'],'Âmentü, “inandım” demektir. Bu duada imanın esasları sayılır.');
+S('din',2,'Allah’ın, emir ve yasaklarını insanlara iletmek ve doğru yolu göstermek için görevlendirdiği seçilmiş elçilere ne denir?',['Peygamber','Melek','Sahabe','İmam'],'Peygamber, Allah’ın mesajlarını insanlara ulaştıran seçilmiş elçidir.');
+S('din',2,'“Eûzü billâhi mineşşeytânirracîm” sözünün anlamı hangisidir?',['Kovulmuş şeytanın şerrinden Allah’a sığınırım.','Rahman ve Rahim olan Allah’ın adıyla.','Allah en büyüktür.','Allah’a şükürler olsun.'],'Euzü: “Kovulmuş şeytanın şerrinden Allah’a sığınırım.” demektir. Besmele ise “Rahman ve Rahim olan Allah’ın adıyla”dır.');
+S('din',1,'Allah’ın bize verdiği ve duygularımızı, düşüncelerimizi başkalarına aktarmamızı sağlayan nimet hangisidir?',['Konuşmak','Koşmak','Uyumak','Yemek yemek'],'Rabb’imizin verdiği konuşma nimeti sayesinde çevremizdeki insanlarla iletişim kurarız.');
+S('din',1,'Aşağıdakilerden hangisi bir selamlaşma sözüdür?',['Selamün aleyküm','Estağfirullah','Sübhanallah','Elhamdülillah'],'“Selamün aleyküm”, “Esenlik ve huzur üzerinize olsun.” anlamına gelen selamlaşma sözüdür.');
+S('din',1,'“Selamün aleyküm” diyen birine nasıl karşılık verilir?',['Ve aleyküm selam','İnşallah','Maşallah','Allah kabul etsin'],'Selama “Ve aleyküm selam” diyerek karşılık verilir.');
+
+// ---------- FİNAL: BİLGE AHTAPOT'UN ÇOK ZOR SORULARI (z=4) ----------
+S('tr',4,'“Dersleri ağırdan alıyor.”, “Koyu bir sohbete dalmıştık.”, “Karpuzu kesip tabağa koydu.”, “Konuşması yüzünden gözümden düştü.”\nBu cümlelerin kaç tanesinde mecaz anlamlı bir söz vardır?',['3','1','2','4'],'“Ağırdan almak”, “koyu sohbet” ve “gözden düşmek” mecaz anlamlıdır. “Karpuzu kesmek” gerçek anlamdır. Yani 3 cümlede mecaz vardır.');
+S('tr',4,'“Can, yarın okula kalemini silgini ve defterini getirir misin” cümlesinde noktalama işaretleri unutulmuştur. Bu cümleye toplam kaç noktalama işareti konmalıdır? (Yazılmış olan virgül sayılmayacak.)',['2','1','3','4'],'“Can, yarın okula kalemini, silgini ve defterini getirir misin?” Eksik olanlar: “kalemini”den sonra virgül ve cümle sonuna soru işareti. Toplam 2 işaret.');
+S('tr',4,'Aşağıdaki atasözlerinden hangisi “Birlikte düşünmek, tek başına düşünmekten daha iyi sonuç verir.” düşüncesini anlatır?',['Akıl akıldan üstündür.','Görünen köy kılavuz istemez.','Atılan ok geri dönmez.','Armut dibine düşer.'],'“Akıl akıldan üstündür”: Tek bir kişinin aklı her zaman yeterli olmayabilir; danışmak, birlikte düşünmek daha iyi çözümler üretir.');
+S('fen',4,'Bir öğrenci el fenerini (Güneş) bir küreye (Dünya) tutuyor ve küreyi kendi etrafında döndürüyor. Bu deneyle aşağıdakilerden hangisini gösterebilir?',['Gece ve gündüzün oluşumunu','Mevsimlerin oluşumunu','Fosillerin oluşumunu','Bir yılın kaç gün sürdüğünü'],'Küreyi kendi etrafında döndürmek Dünya’nın dönme hareketini gösterir; fenere dönük yüz gündüz, diğer yüz gecedir.');
+S('fen',4,'I. Gece ve gündüz oluşur.  II. Mevsimler oluşur.  III. 24 saat sürer.  IV. 1 yıl sürer.\nBu bilgilerden hangileri Dünya’nın DOLANMA hareketi ile ilgilidir?',['II ve IV','I ve III','I ve IV','II ve III'],'Dolanma hareketi (Güneş etrafında): 1 yıl sürer ve mevsimler oluşur. Dönme hareketi: 24 saat sürer, gece-gündüz oluşur.');
+S('fen',4,'Dağda yürüyen bir grup, deniz seviyesinden çok yüksekte bir kayanın içinde balık fosili buluyor. Bu durum en iyi nasıl açıklanır?',['O bölge çok eski zamanlarda sularla kaplıydı.','Balıklar eskiden dağlarda yaşardı.','Fosili oraya kuşlar taşımıştır.','Fosiller yalnızca dağlarda oluşur.'],'Fosiller, canlıların geçmişte yaşadığı ortam hakkında bilgi verir. Balık fosili, o bölgenin bir zamanlar su altında olduğunu gösterir.');
+S('ing',4,'forty-nine  –  nineteen  +  one  =  ?',['thirty-one','thirty','twenty-nine','forty-one'],'49 − 19 = 30, 30 + 1 = 31 → thirty-one.');
+S('ing',4,'Which sentence is CORRECT?',['May I come in, please?','May I comes in, please?','May come I in, please?','I may come in please?'],'İzin sorusu “May I + fiil” şeklinde kurulur ve fiil ek almaz: May I come in, please?');
+S('ing',4,'twelve, twenty-four, thirty-six, ______',['forty-eight','forty','forty-six','fifty'],'Sayılar 12’şer artıyor: 12, 24, 36, 48 → forty-eight.');
+S('din',4,'I. Bir işe başlarken “Bismillah” demek  II. Hasta ziyaretinde “Allah şifa versin” demek  III. Beğendiğimiz bir şey için “Maşallah” demek  IV. Gelecekte yapacağımız iş için “Elhamdülillah” demek\nBu eşleştirmelerden hangisi uygun DEĞİLDİR?',['IV','I','II','III'],'Gelecekte yapmayı düşündüğümüz bir iş için “İnşallah” denir. “Elhamdülillah” şükür ifadesidir.');
+S('din',4,'Yemeğini bitiren Elif “Elhamdülillah” dedi. Yanlışlıkla arkadaşının kalemini kıran Can “Estağfirullah, çok özür dilerim.” dedi. Buna göre Elif ve Can sırasıyla ne yapmıştır?',['Şükretmiş – Allah’tan bağışlanma dilemiş','Tekbir getirmiş – salavat getirmiş','Selam vermiş – şükretmiş','Dua etmiş – tekbir getirmiş'],'Elhamdülillah: “Allah’a hamdolsun, şükürler olsun.” Estağfirullah: “Allah’tan af ve bağışlanma dilerim.”');
+
+// ===== ÜRETEÇLER: her oyunda sayıları / şıkları yeniden üreten soru şablonları =====
+const GENS=[];
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function sample(a,n,except){const s=shuffle(a.filter(x=>except===undefined||except.indexOf(x)<0));return s.slice(0,n);}
+function fmt(n){n=String(n);return n.length>4?n.replace(/\B(?=(\d{3})+(?!\d))/g,' '):n;}
+// sayısal şıklar: doğru cevap + 3 inandırıcı yanlış
+function numOpts(c,cands){
+  const out=[c];
+  shuffle(cands||[]).forEach(v=>{if(out.length<4&&v>0&&Number.isInteger(v)&&out.indexOf(v)<0)out.push(v);});
+  const steps=c>=1000?[10,100,20,200,50]:c>=100?[10,20,5,100,1]:c>=20?[1,2,10,5,3]:[1,2,3,4];
+  let g=0;
+  while(out.length<4&&g++<200){const v=c+pick(steps)*pick([-1,1])*ri(1,2);if(v>0&&out.indexOf(v)<0)out.push(v);}
+  return out.map(fmt);
+}
+// G(ders, zorluk, anahtar, varyantSayısı, üretici(i))  -> {q,o:[doğru,...],n}
+function G(d,z,k,n,make){GENS.push({d:d,z:z,k:d+':'+k,n:n,make:make});}
+
+// ---------- MATEMATİK ----------
+const ADLAR=['Elif','Ali','Zeynep','Mert','Defne','Yusuf','Ece','Kerem','Nazlı','Emre','Sude','Yiğit','Ayşe','Can','Duru','Ömer'];
+const NESNE=[['kutuda','kalem'],['pakette','bisküvi'],['tabakta','kurabiye'],['sepette','elma'],['kesede','bilye'],['rafta','kitap'],['vazoda','çiçek'],['poşette','ceviz']];
+// Kolay
+G('mat',1,'zt',6,()=>{const c=ri(4,9)*10+pick([0,0,5]),a=ri(12,c-11);return{q:'Zihinden işlem:\n'+a+' + ▢ = '+c+'\nVerilmeyen sayı (▢) kaçtır?',o:numOpts(c-a,[c-a+10,c-a-10,c+a,c-a+1]),n:'Verilmeyen toplananı bulmak için toplamdan verilen sayıyı çıkarırız: '+c+' − '+a+' = '+(c-a)+'.'};});
+G('mat',1,'zc',6,()=>{const a=ri(5,9)*10+pick([0,0,5]),c=ri(11,a-12);return{q:'Zihinden işlem:\n'+a+' − ▢ = '+c+'\nVerilmeyen sayı (▢) kaçtır?',o:numOpts(a-c,[a-c+10,a-c-10,a+c,a-c-1]),n:'Verilmeyen çıkanı bulmak için eksilenden farkı çıkarırız: '+a+' − '+c+' = '+(a-c)+'.'};});
+G('mat',1,'ze',6,()=>{const b=ri(12,38),c=ri(15,45);return{q:'Zihinden işlem:\n▢ − '+b+' = '+c+'\nVerilmeyen sayı (▢) kaçtır?',o:numOpts(b+c,[c-b>0?c-b:b+c+2,b+c+10,b+c-10,b+c+1]),n:'Verilmeyen eksileni bulmak için fark ile çıkanı toplarız: '+c+' + '+b+' = '+(b+c)+'.'};});
+G('mat',1,'c10',6,()=>{const a=ri(12,99),k=pick([10,100,1000]),z=String(k).length-1;return{q:a+' × '+fmt(k)+' işleminin sonucu kaçtır?',o:numOpts(a*k,[a*k/10,a*k*10,a+k,(a+1)*k]),n:'Bir sayıyı '+fmt(k)+' ile çarparken sayının sağına '+z+' sıfır eklenir: '+fmt(a*k)+'.'};});
+G('mat',1,'kisa',6,()=>{const a=ri(3,9),b=ri(2,9)*10;return{q:'Kısa yoldan çarpma:\n'+a+' × '+b+' = ?',o:numOpts(a*b,[a*b/10,a*b+10,a*b-10,a*(b/10+1)*10]),n:'Önce sıfırı yok sayarız: '+a+' × '+(b/10)+' = '+(a*b/10)+'. Sonra sıfırı sağa ekleriz: '+(a*b)+'.'};});
+G('mat',1,'tablo',8,()=>{const a=ri(3,9),b=ri(4,9),ns=pick(NESNE);return{q:'Her '+ns[0]+' '+a+' '+ns[1]+' vardır. '+b+' '+ns[0]+' toplam kaç '+ns[1]+' vardır?',o:numOpts(a*b,[a+b,a*(b+1),a*(b-1),(a+1)*b]),n:'Eşit grupları çarparız: '+b+' × '+a+' = '+(a*b)+'.'};});
+G('mat',1,'bol',6,()=>{const b=ri(3,9),c=ri(4,12);return{q:(b*c)+' ÷ '+b+' işleminin sonucu kaçtır?',o:numOpts(c,[c+1,c-1,c+2,b]),n:b+' × '+c+' = '+(b*c)+' olduğu için '+(b*c)+' ÷ '+b+' = '+c+'.'};});
+G('mat',1,'oruntu',6,()=>{const d=ri(3,9),s=ri(2,20);const t=[0,1,2,3].map(i=>s+i*d);return{q:'Sayı örüntüsü:\n'+t.join(' , ')+' , ▢\nÖrüntüye göre ▢ yerine hangi sayı gelmelidir?',o:numOpts(s+4*d,[s+4*d+1,s+4*d-1,s+5*d,s+3*d+1]),n:'Sayılar her adımda '+d+' artıyor. '+t[3]+' + '+d+' = '+(s+4*d)+'.'};});
+G('mat',1,'duzine',4,()=>{const a=ri(2,6);return{q:'1 düzine 12 tanedir. '+a+' düzine kalem kaç tanedir?',o:numOpts(a*12,[a*10,a+12,a*12+12,a*12-2]),n:a+' × 12 = '+(a*12)+'.'};});
+// Orta
+G('mat',2,'sinema',6,()=>{const a=ri(12,28),b=ri(11,19);return{q:'Bir sinema salonunda '+a+' sıra ve her sırada '+b+' koltuk vardır. Salon tamamen dolu olduğunda içeride kaç izleyici vardır?',o:numOpts(a*b,[a*b+10,a*b-10,a+b,a*(b+1)]),n:'Sıra sayısı ile koltuk sayısını çarparız: '+a+' × '+b+' = '+(a*b)+'.'};});
+G('mat',2,'sayfa',6,()=>{const a=ri(15,48),h=pick([2,3]);return{q:'Günde '+a+' sayfa kitap okuyan '+pick(ADLAR)+', '+h+' haftada toplam kaç sayfa kitap okur?',o:numOpts(a*h*7,[a*h,a*7,a*h*10,a*h*7+a]),n:h+' hafta = '+(h*7)+' gün. '+a+' × '+(h*7)+' = '+(a*h*7)+' sayfa.'};});
+G('mat',2,'fabrika',6,()=>{const a=ri(11,19)*10+5,s=ri(6,14);return{q:'Bir fabrikada saatte '+a+' oyuncak üretilmektedir. Bu fabrika '+s+' saat çalıştığında toplam kaç oyuncak üretir?',o:numOpts(a*s,[a*s+100,a*s-100,a*s+a,a*(s-1)]),n:a+' × '+s+' = '+fmt(a*s)+'.'};});
+G('mat',2,'koli',6,()=>{const a=pick([12,15,18,24,30]),b=ri(2,6)*10;return{q:'Bir markette her birinde '+a+' yumurta bulunan '+b+' koli yumurta vardır. Markette toplam kaç yumurta vardır?',o:numOpts(a*b,[a*b+20,a*b-20,a*b/10,a*(b+10)]),n:a+' × '+b+' = '+fmt(a*b)+'.'};});
+G('mat',2,'bolunen',8,()=>{const b=ri(4,15),c=ri(12,45),k=ri(1,b-1);return{q:'Bir bölme işleminde\nBölen = '+b+'   Bölüm = '+c+'   Kalan = '+k+'\nBölünen sayı kaçtır?',o:numOpts(b*c+k,[b*c,b*c-k,b*c+k+b,b+c+k]),n:'Bölünen = (Bölen × Bölüm) + Kalan = ('+b+' × '+c+') + '+k+' = '+(b*c)+' + '+k+' = '+(b*c+k)+'.'};});
+G('mat',2,'kalan',6,()=>{const b=ri(4,9),c=ri(11,30),k=ri(1,b-1),n=b*c+k;return{q:n+' ÷ '+b+' işleminde kalan kaçtır?',o:numOpts(k,[k+1,k-1,b,0,k+2].filter(v=>v!==k&&v<b+1)),n:b+' × '+c+' = '+(b*c)+'. '+n+' − '+(b*c)+' = '+k+'. Bölüm '+c+', kalan '+k+' olur.'};});
+G('mat',2,'ax100',6,()=>{const A=ri(12,96),m=pick([20,30,50]);return{q:'A × 100 = '+fmt(A*100)+' ise, A sayısının '+m+' katı kaçtır?',o:numOpts(A*m,[A*m+100,A*m-100,A*100/m,A*m+m]),n:'A = '+fmt(A*100)+' ÷ 100 = '+A+'. '+A+' × '+m+' = '+fmt(A*m)+'.'};});
+G('mat',2,'par',6,()=>{const a=pick([12,15,25,35,45]),b=ri(2,6),k=pick([10,100]);return{q:'('+a+' × '+b+') × '+k+' işleminin sonucu kaçtır?',o:numOpts(a*b*k,[a*b*k/10,a*b*k+k,a*b+k,a*(b+1)*k]),n:'Önce parantez içi: '+a+' × '+b+' = '+(a*b)+'. Sonra '+(a*b)+' × '+k+' = '+fmt(a*b*k)+'.'};});
+G('mat',2,'z1000',6,()=>{const c=pick([500,600,800,1000]),a=ri(12,c/10-12)*10+pick([0,5]);return{q:'Zihinden işlem:\n'+a+' + ▢ = '+c+'\nVerilmeyen sayı (▢) kaçtır?',o:numOpts(c-a,[c-a+100,c-a-100,c-a+10,c-a-10]),n:c+' − '+a+' = '+(c-a)+'.'};});
+G('mat',2,'basamak',8,()=>{const ds=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,6),i=ri(0,4),names=['yüz binler','on binler','binler','yüzler','onlar','birler'];const n=Number(ds.join('')),v=ds[i]*Math.pow(10,5-i);return{q:fmt(n)+' sayısında '+ds[i]+' rakamının basamak değeri kaçtır?',o:[fmt(v)].concat(shuffle(Array.from(new Set([ds[i],v*10,v/10,ds[i]*100,ds[i]*10000,ds[i]*10])).filter(x=>x!==v&&Number.isInteger(x))).slice(0,3).map(fmt)),n:ds[i]+' rakamı '+names[i]+' basamağındadır. Basamak değeri '+fmt(v)+' olur.'};});
+G('mat',2,'oruntu2',6,()=>{const d=ri(4,9),s=ri(60,99);const t=[0,1,2,3].map(i=>s-i*d);return{q:'Sayı örüntüsü:\n'+t.join(' , ')+' , ▢\nÖrüntüye göre ▢ yerine hangi sayı gelmelidir?',o:numOpts(s-4*d,[s-4*d+1,s-4*d-1,s-5*d,s-3*d-1]),n:'Sayılar her adımda '+d+' azalıyor. '+t[3]+' − '+d+' = '+(s-4*d)+'.'};});
+G('mat',2,'kirtasiye',6,()=>{const f=pick([5,8,12,15,20]),dz=ri(2,5);return{q:'Bir kırtasiyeci tanesi '+f+' TL olan kalemlerden '+dz+' düzine satmıştır. Kırtasiyeci bu satıştan kaç TL kazanmıştır?',o:numOpts(f*dz*12,[f*dz*10,f*dz,f*12,f*dz*12+f*12]),n:dz+' düzine = '+(dz*12)+' kalem. '+(dz*12)+' × '+f+' = '+(f*dz*12)+' TL.'};});
+// Zor
+G('mat',3,'ciftlik',6,()=>{const a=ri(12,36),b=ri(14,48);return{q:'Bir çiftlikte '+a+' inek ve '+b+' tavuk vardır. Bu hayvanların ayak sayıları toplamı kaçtır?',o:numOpts(a*4+b*2,[(a+b)*4,(a+b)*2,a*2+b*4,a+b]),n:'İneklerin 4, tavukların 2 ayağı vardır. ('+a+' × 4) + ('+b+' × 2) = '+(a*4)+' + '+(b*2)+' = '+(a*4+b*2)+'.'};});
+G('mat',3,'pazar',6,()=>{const t=ri(12,20)*10+5,x=ri(4,8)*10+4,p=pick([8,9,12]),q=p-ri(2,3);const r=x*p+(t-x)*q;return{q:'Pazarcı, pazara götürdüğü '+t+' kg muzun '+x+' kg’ını '+p+' TL’den, geri kalanını da '+q+' TL’den satıyor. Pazarcı, muz satışından kaç lira kazanmıştır?',o:numOpts(r,[t*p,t*q,x*p+t*q,r+100,r-90]),n:'Kalan muz: '+t+' − '+x+' = '+(t-x)+' kg. ('+x+' × '+p+') + ('+(t-x)+' × '+q+') = '+(x*p)+' + '+((t-x)*q)+' = '+fmt(r)+' TL.'};});
+G('mat',3,'kiyafet',6,()=>{const a=ri(13,19)*10+ri(1,9),b=ri(11,16)*10+ri(1,9),c=pick([2,3,4]);return{q:'Bir çift ayakkabının fiyatı '+a+' TL, bir pantolonun fiyatı '+b+' TL’dir. '+c+' çocuğuna birer çift ayakkabı ve birer pantolon alan bir anne kaç TL öder?',o:numOpts((a+b)*c,[a+b,a*c+b,a+b*c,(a+b)*c+100]),n:'Bir çocuk için: '+a+' + '+b+' = '+(a+b)+' TL. '+c+' çocuk için: '+(a+b)+' × '+c+' = '+fmt((a+b)*c)+' TL.'};});
+G('mat',3,'sut',6,()=>{const l=ri(18,29),i=ri(8,15),f=pick([10,20]);return{q:'Bir inek günde '+l+' litre süt veriyor. Çiftlikte '+i+' inek vardır ve bir litre süt '+f+' TL’den satılmaktadır. Bir günde satılan sütten kaç TL kazanılır?',o:numOpts(l*i*f,[l*i,l*f,l*i*f/10,l*i*f+l*f]),n:'Bir günlük süt: '+l+' × '+i+' = '+(l*i)+' litre. '+(l*i)+' × '+f+' = '+fmt(l*i*f)+' TL.'};});
+G('mat',3,'kek',6,()=>{const a=pick([10,20,30]),b=pick([12,15,25]),c=pick([4,6,8,12]);return{q:'Bir kolide '+a+' kutu, her kutunun içinde '+b+' paket ve her pakette '+c+' kek vardır. Bir kolide toplam kaç kek vardır?',o:numOpts(a*b*c,[a*b,b*c,a*b*c/10,a*b*c+a*b,a+b+c]),n:a+' × '+b+' = '+(a*b)+' paket. '+(a*b)+' × '+c+' = '+fmt(a*b*c)+' kek.'};});
+G('mat',3,'boncuk',6,()=>{const a=ri(34,86),b=pick([15,25,105,35]),c=ri(2,9)*10;return{q:pick(ADLAR)+', her birine '+a+' boncuk kullanarak '+b+' tane kolye yaptı. Kolyeleri yaptıktan sonra '+c+' boncuğu arttı. Başlangıçta kaç boncuğu vardı?',o:numOpts(a*b+c,[a*b,a*b-c,a*b+c+100,a+b+c]),n:'Kullanılan boncuk: '+a+' × '+b+' = '+fmt(a*b)+'. Artanı ekleriz: '+fmt(a*b)+' + '+c+' = '+fmt(a*b+c)+'.'};});
+G('mat',3,'bdtoplam',6,()=>{const r=ri(2,9);let ds;do{ds=[ri(1,9),ri(0,9),ri(0,9),ri(0,9),ri(0,9),ri(0,9)];const p=sample([0,1,2,3,4,5],pick([2,3]));ds=ds.map((x,i)=>p.indexOf(i)>=0?r:(x===r?(r%9)+1:x));}while(ds[0]===0);const n=Number(ds.join(''));let s=0,parts=[];ds.forEach((x,i)=>{if(x===r){const v=r*Math.pow(10,5-i);s+=v;parts.push(fmt(v));}});const cnt=parts.length;return{q:fmt(n)+' sayısındaki '+r+' rakamlarının basamak değerleri toplamı kaçtır?',o:numOpts(s,[r*cnt,s+r,s*10,s-r*10,s+r*100].filter(v=>v!==s)),n:parts.join(' + ')+' = '+fmt(s)+'.'};});
+G('mat',3,'otobus',6,()=>{const k=ri(21,49)*10+5,g=pick([5,6,7]);const gn=g===7?'1 haftada':g+' günde';return{q:'Bir otobüs her gün A şehrinden B şehrine gidip gelmektedir. A-B şehirleri arası '+k+' km olduğuna göre bu otobüs '+gn+' toplam kaç km yol yapar?',o:numOpts(k*2*g,[k*g,k*2,k*2*g+k,k*2*g-100]),n:'Gidiş-dönüş: '+k+' × 2 = '+(k*2)+' km. '+(g===7?'1 hafta = 7 gün. ':'')+(k*2)+' × '+g+' = '+fmt(k*2*g)+' km.'};});
+G('mat',3,'paket',6,()=>{const b=pick([6,8,12,15]),c=ri(13,38),k=ri(1,b-1),n=b*c+k;return{q:n+' ceviz, her pakette '+b+' ceviz olacak şekilde paketleniyor. En çok kaç paket dolar ve kaç ceviz artar?',o:[c+' paket dolar, '+k+' ceviz artar',(c+1)+' paket dolar, '+k+' ceviz artar',c+' paket dolar, '+(k+1)+' ceviz artar',(c-1)+' paket dolar, '+(k===1?2:k-1)+' ceviz artar'],n:n+' ÷ '+b+' işleminde bölüm '+c+', kalan '+k+' olur. Çünkü '+b+' × '+c+' = '+(b*c)+' ve '+n+' − '+(b*c)+' = '+k+'.'};});
+G('mat',3,'bolunen2',6,()=>{const b=ri(16,29),c=ri(32,48),k=ri(5,b-1),n=b*c+k,t=n>=1000?1000:500;return{q:'Bir bölme işleminde bölen '+b+', bölüm '+c+' ve kalan '+k+' olarak veriliyor. Bölünen sayı '+t+' sayısından kaç '+(n>=t?'fazladır':'eksiktir')+'?',o:numOpts(Math.abs(n-t),[Math.abs(b*c-t),Math.abs(n-t)+k,Math.abs(n-t)+10,n]),n:'Bölünen = ('+b+' × '+c+') + '+k+' = '+fmt(n)+'. '+(n>=t?fmt(n)+' − '+t:t+' − '+n)+' = '+Math.abs(n-t)+'.'};});
+// Final (çok zor)
+G('mat',4,'kar',3,()=>{const al=pick([340,360,420,450]),sat=pick([600,650,700,750]),ad=pick([15,25,35]);const tl=x=>Math.floor(x/100)+' TL'+(x%100?' '+(x%100)+' kuruş':'');const r=(sat-al)*ad;return{q:'Bir bakkal, tanesini '+tl(al)+' fiyatla aldığı yumurtaları tanesi '+tl(sat)+' olacak şekilde satmaktadır. Bakkal günde '+ad+' yumurta sattığına göre bir günde toplam kaç KURUŞ kâr eder?',o:numOpts(r,[sat*ad,al*ad,(sat-al),r/100,r+ad*10]),n:'Bir yumurtadaki kâr: '+sat+' − '+al+' = '+(sat-al)+' kuruş. '+(sat-al)+' × '+ad+' = '+fmt(r)+' kuruş.'};});
+G('mat',4,'zincir',3,()=>{const b=ri(12,19),c=ri(23,38),k=ri(3,b-1),n=b*c+k,m=pick([10,100]);return{q:'Bir bölme işleminde bölen '+b+', bölüm '+c+' ve kalan '+k+' olarak veriliyor. Bu işlemdeki bölünen sayının '+m+' katının '+k+' eksiği kaçtır?',o:numOpts(n*m-k,[n*m,n*m+k,b*c*m-k,n-k]),n:'Bölünen = ('+b+' × '+c+') + '+k+' = '+n+'. '+n+' × '+m+' = '+fmt(n*m)+'. '+fmt(n*m)+' − '+k+' = '+fmt(n*m-k)+'.'};});
+G('mat',4,'ikiadim',3,()=>{const a=ri(24,38),b=ri(12,19),c=ri(13,27),o=ri(3,8);return{q:'Bir okulda her birinde '+a+' öğrenci bulunan '+b+' sınıf vardır. Geziye, her birinde '+c+' öğrenci bulunan '+o+' otobüsle gidildi. Geziye gitmeyen kaç öğrenci vardır?',o:numOpts(a*b-c*o,[a*b,c*o,a*b+c*o,a*b-c]),n:'Okuldaki öğrenci: '+a+' × '+b+' = '+(a*b)+'. Geziye giden: '+c+' × '+o+' = '+(c*o)+'. Fark: '+(a*b)+' − '+(c*o)+' = '+(a*b-c*o)+'.'};});
+
+// ---------- EŞLEŞTİRME HAVUZLARI (deyim, atasözü, kavram, kelime) ----------
+// cfg: {t2m:{z,q}, m2t:{z,q}, wrong:{z,q}}  — her öge için ayrı anahtar; yanlış şıklar havuzdan rastgele gelir
+function pairGen(d,k,P,cfg,why){
+  if(cfg.t2m)G(d,cfg.t2m.z,k+'A',P.length,i=>({q:cfg.t2m.q(P[i][0]),o:[P[i][1]].concat(sample(P.filter((p,j)=>j!==i&&!p[2]),3).map(p=>p[1])),n:why(P[i])}));
+  if(cfg.m2t)G(d,cfg.m2t.z,k+'B',P.length,i=>({q:cfg.m2t.q(P[i][1]),o:[P[i][0]].concat(sample(P.filter((_,j)=>j!==i),3).map(p=>p[0])),n:why(P[i])}));
+  if(cfg.wrong)G(d,cfg.wrong.z,k+'C',P.length,i=>{const ot=sample(P.filter((_,j)=>j!==i),4);return{q:cfg.wrong.q,o:[P[i][0]+' → '+ot[3][1]].concat(ot.slice(0,3).map(p=>p[0]+' → '+p[1])),n:'Doğrusu: '+why(P[i])};});
+}
+const DEYIM=[['Dört elle sarılmak','Bir şeyi çok istemek ve onu büyük bir istekle kabul etmek'],['Burnunun dibinde olmak','Çok yakınında bulunmak, hemen yanı başında olmak'],['Kulağının üstüne yatmak','Duymazdan gelmek, ilgilenmemek, önemsememek'],['Bir taşla iki kuş vurmak','Tek bir hareketle iki işi birden başarmak'],['Göz boyamak','Gerçek durumu gizleyip daha iyi, daha başarılı göstermek'],['Aklı bir karış havada olmak','Dalgın olmak, dikkatini toplayamamak'],['Karnı zil çalmak','Çok acıkmak'],['Elini taşın altına koymak','Sorumluluk almak, zor bir işte üzerine düşeni yapmak'],['İçine kurt düşmek','Şüpheye kapılmak, kuşku duymaya başlamak'],['Ağzını sıkı tutmak','Bir sırrı kimseye söylememek, gizli tutmak'],['Havalara uçmak','Çok sevinmek, büyük bir mutluluk yaşamak'],['Başını dinlemek','Dinlenmek, sakinleşmek, kendine vakit ayırmak'],['Gözleri fal taşı gibi açılmak','Çok şaşırmak, büyük bir şaşkınlık yaşamak'],['Çorbada tuzu bulunmak','Bir işte az da olsa payı olmak, katkıda bulunmak'],['Köşeye sıkışmak','Zor durumda kalmak, çıkacak yolu kalmamak'],['Ağzına bir parmak bal çalmak','Tatlı sözlerle kandırmak, hoşuna gidecek sözler söylemek'],['İpin ucunu kaçırmak','Bir işi kontrol edemez hâle gelmek, yönetimi kaybetmek'],['Eli yatkın olmak','Bir işi yapmada becerikli ve usta olmak'],['Küçük dilini yutmak','Şaşkınlıktan ne diyeceğini bilememek'],['Boyun eğmek','Birine karşı gelmemek, onun isteğini kabul etmek'],['Yolunu gözlemek','Birinin gelmesini sabırsızlıkla beklemek'],['Aklını başından almak','Çok etkilemek, kendine hayran bırakmak'],['Göz açtırmamak','Sürekli meşgul etmek, dinlenmesine fırsat vermemek'],['Saçını süpürge etmek','Çok çalışmak, bir işi başarmak için büyük çaba göstermek'],['Canı sıkılmak','Mutsuz olmak, keyfi kaçmak'],['Avucunun içi gibi bilmek','Çok iyi tanımak, her ayrıntısını bilmek'],['Eline yüzüne bulaştırmak','Bir işi yaparken hata yapmak, başarısız olmak']];
+pairGen('tr','dey',DEYIM,{t2m:{z:2,q:t=>'“'+t+'” deyiminin anlamı aşağıdakilerden hangisidir?'},m2t:{z:2,q:m=>'“'+m+'” anlamına gelen deyim hangisidir?'},wrong:{z:3,q:'Aşağıdaki deyimlerden hangisinin anlamı YANLIŞ verilmiştir?'}},p=>'“'+p[0]+'”: '+p[1]+'.');
+const ATA=[['Dost acı söyler.','Gerçek dost, insanın iyiliği için ona hoşuna gitmeyen gerçekleri de söyler'],['Akıl akıldan üstündür.','Tek bir kişinin aklı her zaman yeterli olmayabilir; birlikte düşünmek daha iyi çözümler üretir'],['Dikensiz gül olmaz.','Her güzel şeyin bir zorluğu, bir fedakârlığı vardır'],['Keskin sirke küpüne zarar.','Aşırı ve ölçüsüz davranışlar insanın kendisine zarar verir'],['Ev alma, komşu al.','Bir evin değeri kadar çevresindeki komşular da önemlidir'],['Acele işe şeytan karışır.','İşler aceleyle ve düşünülmeden yapıldığında hatalar olur'],['Kaçan balık büyük olur.','Elde olmayan şeyler genellikle daha değerli ve daha iyiymiş gibi görünür'],['Can boğazdan gelir.','İnsanın yaşamını sürdürebilmesi için yemek yemesi temel bir ihtiyaçtır'],['Görünen köy kılavuz istemez.','Açık ve belli olan bir durum için başkasının yol göstermesine gerek yoktur'],['Armut dibine düşer.','Çocuklar, anne babalarının özelliklerini taşır'],['İki dinle, bir söyle.','Konuşmadan önce iyi dinlemek daha doğru ve etkili konuşmayı sağlar'],['Ateş düştüğü yeri yakar.','Bir olayın acısını, zorluğunu en çok onu yaşayan kişi hisseder'],['Bakarsan bağ, bakmazsan dağ olur.','Emek verilen her şey gelişir; ilgisiz bırakılan şeyler kötü duruma gelir'],['Korkunun ecele faydası yoktur.','Gereksiz yere korkmak, olacak bir şeyi önlemez'],['El elden üstündür.','Herkesin bilmediği bir şeyi başkası daha iyi yapabilir'],['Aç ayı oynamaz.','Temel ihtiyaçları karşılanmayan kimse başka şeylerle ilgilenemez'],['Davulun sesi uzaktan hoş gelir.','Uzaktan güzel görünen bir şeyin gerçek durumu yakından farklı olabilir'],['İğneyi kendine, çuvaldızı başkasına batır.','Başkasını eleştirmeden önce insan kendi hatalarına bakmalıdır'],['Beterin beteri vardır.','İçinde bulunduğumuz durum ne kadar kötü olursa olsun daha kötüsü de olabilir'],['Lafla peynir gemisi yürümez.','Sadece sözle iş başarılmaz; emek gerekir'],['Dağ dağa kavuşmaz, insan insana kavuşur.','İnsanlar ne kadar uzakta olsalar da bir gün bir araya gelebilirler'],['Aslan yattığı yerden belli olur.','Kişinin karakteri, yaşadığı ortamdan ve çevresinin düzeninden anlaşılır'],['İyilik eden iyilik bulur.','Başkalarına iyilik yapan kişilere zamanla yine iyilik yapılır'],['Atılan ok geri dönmez.','Söylenen sözler ve yapılan işler geri alınamaz; bu yüzden dikkatli olmak gerekir'],['Azıcık aşım, kaygısız başım.','İnsan, ihtiyacını karşılayacak kadarına sahip olduğunda huzurlu ve mutlu olabilir'],['Mum dibine ışık vermez.','İnsan, kendine en yakın olanlara yeterince faydalı olamayabilir'],['Çivi çiviyi söker.','Bir sorunu, benzer bir yöntem veya araçla çözmek mümkündür']];
+pairGen('tr','ata',ATA,{t2m:{z:2,q:t=>'“'+t+'” atasözünün anlamı aşağıdakilerden hangisidir?'},m2t:{z:3,q:m=>'“'+m+'.” düşüncesini anlatan atasözü hangisidir?'}},p=>'“'+p[0]+'” atasözü: '+p[1]+'.');
+// Din
+const DINI=[['Besmele (Bismillâhirrahmânirrahîm)','Rahman ve Rahim olan Allah’ın adıyla'],['Elhamdülillah','Allah’a hamdolsun, şükürler olsun'],['Estağfirullah','Allah’tan af ve bağışlanma dilerim'],['Sübhanallah','Allah her türlü eksiklikten uzaktır'],['Allahu ekber','Allah en büyüktür'],['Selamün aleyküm','Esenlik ve huzur üzerinize olsun']];
+pairGen('din','ifade',DINI,{t2m:{z:1,q:t=>'“'+t+'” ifadesinin anlamı hangisidir?'},m2t:{z:2,q:m=>'“'+m+'.” anlamına gelen dinî ifade hangisidir?'}},p=>'“'+p[0]+'”: “'+p[1]+'.” demektir.');
+const KAVRAM=[['Sevap','Güzel söz ve davranışlarımız için Allah’ın verdiği karşılık (ödül)'],['Günah','Dinin emir ve yasaklarına aykırı olarak yapılan söz ve davranışlar'],['Helal','Allah’ın izin verdiği ve serbest bıraktığı iş ve davranışlar'],['Haram','Allah’ın yapılmasını kesin olarak yasakladığı söz ve davranışlar'],['Tevhid','Allah’ın tek olduğuna, O’ndan başka ilah olmadığına inanmak'],['Esmâ-i hüsnâ','Allah’ın güzel isimleri'],['Peygamber','Allah’ın mesajlarını insanlara ulaştıran seçilmiş elçi'],['Şükür','Verdiği nimetler için Allah’a teşekkür etmek'],['Hamd','Nimetlerin sahibi olan Allah’ı övgü ve yüceltme sözleriyle anmak'],['Tekbir','“Allahu ekber” diyerek Allah’ın büyüklüğünü dile getirmek'],['Salavat','Hz. Muhammed’in adı anılınca ona dua ve selam için söylenen söz'],['Dinî ifade','Günlük hayatta kullandığımız ve kaynağı din olan söz']];
+pairGen('din','kavram',KAVRAM,{t2m:{z:2,q:t=>'“'+t+'” kavramının anlamı hangisidir?'},m2t:{z:2,q:m=>'“'+m+'” aşağıdaki kavramlardan hangisinin tanımıdır?'},wrong:{z:3,q:'Aşağıdaki kavramlardan hangisinin açıklaması YANLIŞ verilmiştir?'}},p=>p[0]+': '+p[1]+'.');
+const DURUM=[['Bize iyilik ve yardım eden birine','Allah razı olsun'],['Ziyaret ettiğimiz bir hastaya','Allah şifalar versin'],['Ders çalışan veya sınava hazırlanan birine','Allah zihin açıklığı versin'],['Alışveriş yaparken satıcıya','Allah bereket versin'],['Bir işle uğraşan, çalışan birine','Allah kolaylık versin'],['Yakını vefat eden birine','Allah sabır versin, başınız sağ olsun'],['Bebeği olan bir aileye','Allah analı babalı büyütsün'],['Namaz kılan birine','Allah kabul etsin'],['Yeni evlenenlere','Allah bir yastıkta kocatsın'],['Vefat etmiş biri için','Allah rahmet eylesin'],['Yolculuğa çıkan birini uğurlarken','Allah’a emanet ol'],['Gelecekte yapmayı düşündüğümüz bir işten söz ederken','İnşallah',1],['Beğendiğimiz, hayran kaldığımız bir şey karşısında','Maşallah',1]];
+pairGen('din','durum',DURUM,{t2m:{z:1,q:t=>t+' hangisini söyleriz?'},m2t:{z:2,q:m=>'“'+m+'” sözü aşağıdaki durumların hangisinde söylenir?'},wrong:{z:3,q:'Aşağıdaki durum – söz eşleştirmelerinden hangisi YANLIŞTIR?'}},p=>p[0]+' “'+p[1]+'” deriz.');
+// Fen
+const MADENK=[['Bor','Askerî sanayide ve bilgisayar teknolojisinde'],['Demir','Uçak, otomobil ve inşaat sanayisinde'],['Bakır','Elektrik endüstrisinde (elektrik kablolarında)'],['Altın','Kuyumculukta ve süslemede'],['Mermer','Mutfak tezgâhları ve süs eşyalarının yapımında']];
+pairGen('fen','maden',MADENK,{t2m:{z:2,q:t=>t+' madeni en çok hangi alanda kullanılır?'},m2t:{z:2,q:m=>m+' kullanılan maden hangisidir?'}},p=>p[0]+': '+p[1]+' kullanılır.');
+// İngilizce
+const OBJ=[['desk','sıra'],['ruler','cetvel'],['board','tahta'],['eraser','silgi'],['pencil sharpener','kalemtıraş'],['dustbin','çöp kutusu'],['pencil case','kalem kutusu'],['book','kitap'],['door','kapı'],['window','pencere'],['bag','çanta'],['pencil','kurşun kalem']];
+pairGen('ing','obj',OBJ,{t2m:{z:1,q:t=>'“'+t+'” kelimesinin Türkçesi hangisidir?'},m2t:{z:1,q:m=>'“'+m+'” kelimesinin İngilizcesi hangisidir?'},wrong:{z:3,q:'Which match is WRONG? (Hangi eşleştirme yanlıştır?)'}},p=>p[0]+' = '+p[1]);
+const PHR=[['Open the door, please.','Lütfen kapıyı aç.'],['Close the window, please.','Lütfen pencereyi kapat.'],['Turn off the lights, please.','Lütfen ışıkları kapat.'],['Turn on the lights, please.','Lütfen ışıkları aç.'],['Raise your hand.','Elini kaldır.'],['Look at the board.','Tahtaya bak.'],['Give me the book, please.','Lütfen bana kitabı ver.'],['Clean the board, please.','Lütfen tahtayı sil.'],['May I come in?','İçeri girebilir miyim?'],['Can I go out?','Dışarı çıkabilir miyim?'],['May I join you?','Size katılabilir miyim?'],['Can I take your eraser?','Silgini alabilir miyim?'],['Can I stay here?','Burada kalabilir miyim?'],['Sorry, not right now.','Üzgünüm, şimdi olmaz.'],['Say that again, please.','Lütfen tekrar söyle.'],['Listen to your teacher.','Öğretmenini dinle.']];
+pairGen('ing','phr',PHR,{t2m:{z:2,q:t=>'“'+t+'” ne demektir?'},m2t:{z:3,q:m=>'“'+m+'” cümlesinin İngilizcesi hangisidir?'}},p=>'“'+p[0]+'” = “'+p[1]+'”');
+// İngilizce sayılar (1-59)
+const EN1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],EN10=['','','twenty','thirty','forty','fifty'];
+function en(n){return n<20?EN1[n]:EN10[Math.floor(n/10)]+(n%10?'-'+EN1[n%10]:'');}
+function enOpts(c,cands){const out=[c];shuffle(cands).forEach(v=>{if(out.length<4&&v>0&&v<60&&out.indexOf(v)<0)out.push(v);});let g=0;while(out.length<4&&g++<99){const v=ri(1,59);if(out.indexOf(v)<0)out.push(v);}return out;}
+function conf(n){const t=Math.floor(n/10),u=n%10;return[u*10+t,n+10,n-10,n+1,n-1,(n>=13&&n<=19)?(n-10)*10:0,(n%10===0&&n>=30)?n/10+10:0];}
+G('ing',1,'n2w',10,()=>{const n=ri(11,50);return{q:n+' = ?',o:enOpts(n,conf(n)).map(en),n:n+' sayısı İngilizcede “'+en(n)+'” şeklinde okunur.'};});
+G('ing',1,'w2n',10,()=>{const n=ri(11,50);return{q:en(n)+' = ?',o:enOpts(n,conf(n)).map(String),n:'“'+en(n)+'” = '+n+'.'};});
+G('ing',2,'sum',8,()=>{const a=ri(3,30),b=ri(2,20);return{q:en(a)+' + '+en(b)+' = ?',o:enOpts(a+b,conf(a+b).concat([a+b+2,a+b-2])).map(en),n:a+' + '+b+' = '+(a+b)+' → '+en(a+b)+'.'};});
+G('ing',2,'dif',8,()=>{const a=ri(15,50),b=ri(1,12);return{q:en(a)+' – '+en(b)+' = ?',o:enOpts(a-b,conf(a-b).concat([a+b,a-b+2])).map(en),n:a+' − '+b+' = '+(a-b)+' → '+en(a-b)+'.'};});
+G('ing',2,'next',8,()=>{const n=ri(12,49),af=Math.random()<0.5;return{q:'Which number comes '+(af?'after':'before')+' '+en(n)+'?',o:enOpts(af?n+1:n-1,[af?n-1:n+1,n+10,n-10,n+2,n-2]).map(en),n:'after: sonra, before: önce. '+n+' sayısından '+(af?'sonra '+(n+1):'önce '+(n-1))+' gelir → '+en(af?n+1:n-1)+'.'};});
+G('ing',3,'pat',8,()=>{const d=pick([2,3,5,10,4]),s=ri(1,58-4*d);const t=[0,1,2].map(i=>en(s+i*d));return{q:t.join(', ')+', ______',o:enOpts(s+3*d,[s+3*d+1,s+3*d-1,s+4*d,s+2*d+1]).map(en),n:'Sayılar her adımda '+d+' artıyor: '+[0,1,2,3].map(i=>s+i*d).join(', ')+' → '+en(s+3*d)+'.'};});
+G('ing',3,'mix',8,()=>{const a=ri(2,5)*10,b=ri(2,9),c=ri(1,b-1>0?b-1:1);return{q:en(a)+' + '+en(b)+' – '+en(c)+' = ?',o:enOpts(a+b-c,conf(a+b-c).concat([a+b,a-b+c,a+b+c])).map(en),n:a+' + '+b+' = '+(a+b)+', '+(a+b)+' − '+c+' = '+(a+b-c)+' → '+en(a+b-c)+'.'};});
+G('ing',3,'age',4,()=>{const n=ri(8,12);return{q:'“I’m ______ years old.” ('+n+')',o:enOpts(n,[n+10,n*10>59?n+2:n*10,n+1,n-1]).map(en),n:n+' = '+en(n)+'. “I’m '+en(n)+' years old.” '+n+' yaşındayım demektir.'};});
+
+// ---------- DOĞRU / YANLIŞ İFADE HAVUZLARI (Fen, Din) ----------
+// Her soruda ifadeler havuzdan yeniden seçilir. F: [yanlış ifade, doğrusu]
+const IFADE={
+ 'fen:yer':{ad:'yer kabuğu, kayaçlar ve madenler',T:['Yer kabuğu kayaçlardan oluşmuştur.','Mineraller, kayaçların yapısını oluşturur.','Ekonomik değeri olan kayaç ve minerallere maden denir.','Elektrik kablosunun yapısında bakır madeni kullanılır.','Magmanın soğuyup katılaşmasıyla kayaçlar oluşmuştur.','Mineraller doğada katı hâlde bulunur.','Yer kabuğu, üzerinde canlıların yaşadığı katmandır.','Kayaçlar, minerallerin bir araya gelmesiyle oluşur.','Madenler, yer altından veya yer üstünden çıkarılır.','Madenler kullanıldıktan sonra yenilenmeyen kaynaklardır.','Madenler çıkarıldıktan sonra işlenerek kullanıma hazır hâle getirilir.','Mermer, ekonomik değeri olan bir kayaçtır.','Madenler; araç, elektronik eşya, köprü ve bina yapımında kullanılır.'],
+  F:[['Yer kabuğunun kalınlığı Dünya’nın her yerinde aynıdır.','Yer kabuğunun kalınlığı her yerde aynı değildir; okyanus tabanlarında daha incedir.'],['Çakılların parçalanmasıyla taşlar oluşur.','Tam tersi: taşların parçalanmasıyla çakıllar oluşur.'],['Madenler kullanıldıkça kendiliğinden yenilenir.','Madenler yenilenmeyen kaynaklardır.'],['Mineraller doğada sıvı hâlde bulunur.','Mineraller doğada katı hâlde bulunur.'],['Madenler çıkarıldığı gibi, hiç işlenmeden kullanılır.','Madenler çıkarıldıktan sonra işlenerek kullanılır.'],['Ekonomik değeri olmayan her taşa maden denir.','Yalnızca ekonomik değeri olan kayaç ve minerallere maden denir.'],['Elektrik kablolarının yapısında mermer kullanılır.','Elektrik kablolarında bakır kullanılır.'],['Kayaçlar fosillerin bir araya gelmesiyle oluşur.','Kayaçlar minerallerin bir araya gelmesiyle oluşur.']]},
+ 'fen:fosil':{ad:'fosiller',T:['Fosiller, geçmişte yaşamış bitki ve hayvanların taşlaşmış kalıntılarıdır.','Fosiller, taşıl olarak da adlandırılır.','Bitki reçinesi içinde böcek fosilleri bulunabilir.','Fosiller bilimsel araştırmalar için önemlidir.','Fosiller sayesinde geçmişte yaşamış canlılar hakkında bilgi ediniriz.','Fosiller, canlı kalıntılarının taş ve toprak tabakaları arasında kalmasıyla oluşur.','Üst üste oluşan kayaç tabakaları kalıntılara basınç uygular.','Balık, yaprak, mercan ve mamut fosilleri bulunmuştur.'],
+  F:[['Fosiller sadece hayvanlara aittir.','Bitkilerin de fosilleri vardır (örneğin yaprak fosili).'],['Canlı kalıntılarının fosilleşmesi kısa sürede gerçekleşir.','Fosilleşme çok uzun yıllar sürer.'],['Fosilleşme, insanların etkisiyle oluşur.','Fosilleşme doğal bir olaydır.'],['Fosilleri inceleyen bilim insanlarına arkeolog denir.','Fosilleri inceleyenlere paleontolog (fosil bilimci) denir.'],['Cansız varlıkların kalıntıları da fosil oluşturur.','Fosiller yalnızca canlıların kalıntılarından oluşur.'],['Fosiller sadece kayaçların içinde oluşur.','Fosiller bitki reçinesi (kehribar) içinde de oluşabilir.']]},
+ 'fen:dunya':{ad:'Dünya’nın hareketleri',T:['Dünya kendi ekseni etrafında batıdan doğuya doğru döner.','Dünya’nın kendi ekseni etrafında bir tam dönüşü 24 saat sürer.','Dünya’nın dönme hareketi sonucu gece ve gündüz oluşur.','Dünya, Güneş etrafında dolanma hareketi yapar.','Dünya’nın Güneş etrafında bir dolanımı 1 yıl sürer.','Dünya’nın dolanma hareketi sonucu mevsimler oluşur.','Dünya’nın Güneş’e dönük yüzünde gündüz yaşanır.','Dünya, Güneş etrafındaki dolanımını 365 gün 6 saatte tamamlar.'],
+  F:[['Dünya kendi ekseni etrafında doğudan batıya doğru döner.','Dünya batıdan doğuya doğru döner.'],['Dünya’nın kendi etrafında dönmesi sonucu mevsimler oluşur.','Dönme hareketi sonucu gece ve gündüz oluşur; mevsimler dolanma hareketinin sonucudur.'],['Dünya’nın Güneş etrafında dolanması sonucu gece ve gündüz oluşur.','Gece ve gündüz, Dünya’nın kendi ekseni etrafında dönmesiyle oluşur.'],['Dünya kendi ekseni etrafındaki dönüşünü 365 günde tamamlar.','Dünya kendi etrafındaki dönüşünü 24 saatte tamamlar.'],['Dünya, Güneş etrafındaki dolanımını 24 saatte tamamlar.','Dünya, Güneş etrafındaki dolanımını 1 yılda tamamlar.'],['Güneş, Dünya’nın etrafında dolanır.','Dünya, Güneş’in etrafında dolanır.']]},
+ 'fen:besin':{ad:'su ve mineraller',T:['Su, vitamin ve mineraller düzenleyici besin maddeleridir.','Su, bütün canlılar için gereklidir.','Kalsiyum, süt ve süt ürünlerinde bulunur.','Kemiklerimizin ve dişlerimizin güçlenmesi için mineral gereklidir.','Vücuttaki atık maddeler su ile atılır.','Tüm besinlerde az ya da çok mutlaka su vardır.','Mineraller, kemiklerin yapısında bol miktarda bulunur.','İnsanlar temiz ve zengin mineralli su tüketmelidir.'],
+  F:[['Su ve mineraller vücuda enerji verir.','Su ve mineraller enerji vermez; düzenleyici besinlerdir.'],['Suyu, yediğimiz sebze ve meyvelerden sağlayamayız.','Sebze ve meyvelerde de su vardır.'],['Su ve mineraller yapıcı ve onarıcı besin grubunda yer alır.','Su ve mineraller düzenleyici besin grubundadır.'],['Mineraller sadece bitkilerde bulunur.','Mineraller süt, et gibi hayvansal besinlerde ve suda da bulunur.'],['İnsanlar haftalarca susuz yaşayabilir.','İnsanlar susuz ancak birkaç gün yaşayabilir.'],['Suyun öncelikli görevi enerji vermektir.','Su enerji vermez; vücudun düzenli çalışmasını sağlar.']]},
+ 'din:genel':{ad:'dinî ifadeler',T:['Günlük konuşmalarımızda kaynağı din olan ifadelere dinî ifadeler denir.','Allah birdir; eşi, benzeri ve ortağı yoktur.','Allah’ın güzel isimlerine esmâ-i hüsnâ denir.','İlk peygamber Hz. Âdem’dir.','Son peygamber Hz. Muhammed’dir.','Ezanda ve namazda tekbir vardır.','Verdiği nimetler için Allah’a söz ve davranışlarımızla şükretmeliyiz.','İyilik yapmak sevaptır.','Helal, Allah’ın izin verdiği iş ve davranışlardır.','Tarih boyunca her topluma peygamber gönderilmiştir.','Selamlaşmak; barış, esenlik ve güven anlamı taşır.','Yalan söylemek günahtır.'],
+  F:[['İlk peygamber Hz. Muhammed’dir.','İlk peygamber Hz. Âdem, son peygamber Hz. Muhammed’dir.'],['Şükrün zıddı sabırdır.','Şükrün zıddı nankörlüktür.'],['Estağfirullah, “Allah en büyüktür.” demektir.','Estağfirullah, “Allah’tan bağışlanma dilerim.” demektir. “Allah en büyüktür” ise Allahu ekber’dir.'],['Haram, Allah’ın izin verdiği davranışlardır.','Haram, Allah’ın kesin olarak yasakladığı davranışlardır.'],['Yalan söylemek sevaptır.','Yalan söylemek günahtır.'],['Besmele, “Allah’a şükürler olsun.” demektir.','Besmele, “Rahman ve Rahim olan Allah’ın adıyla” demektir.'],['Salavat, Allah’ın güzel isimlerine verilen addır.','Allah’ın güzel isimlerine esmâ-i hüsnâ denir. Salavat, Peygamberimize yapılan duadır.'],['Tekbir getirmek, “Sübhanallah” demektir.','Tekbir, “Allahu ekber” demektir.'],['Peygamberler yalnızca bazı toplumlara gönderilmiştir.','Her topluma peygamber gönderilmiştir.']]}
+};
+Object.keys(IFADE).forEach(key=>{
+  const d=key.split(':')[0],I=IFADE[key];
+  G(d,1,key.split(':')[1]+'D',I.T.length,i=>({q:'Aşağıdakilerden hangisi DOĞRUDUR? ('+I.ad+')',o:[I.T[i]].concat(sample(I.F,3).map(f=>f[0])),n:'Diğer şıklar yanlıştır. '+I.T[i]}));
+  G(d,2,key.split(':')[1]+'Y',I.F.length,i=>({q:'Aşağıdakilerden hangisi YANLIŞTIR? ('+I.ad+')',o:[I.F[i][0]].concat(sample(I.T,3)),n:I.F[i][1]}));
+  // Zor: I-II-III öncüllü
+  G(d,3,key.split(':')[1]+'O',I.T.length,i=>{
+    let st;do{st=shuffle([{t:I.T[i],v:1},Math.random()<0.5?{t:pick(I.T.filter((_,j)=>j!==i)),v:1}:{t:pick(I.F)[0],v:0},{t:pick(I.F)[0],v:0}]);}while(st[1].t===st[2].t||st[0].t===st[1].t||st[0].t===st[2].t);
+    const R=['I','II','III'],nm=m=>{const a=R.filter((_,j)=>m&(1<<j));return a.length===1?'Yalnız '+a[0]:a.length===2?a[0]+' ve '+a[1]:'I, II ve III';};
+    let mask=0;st.forEach((s,j)=>{if(s.v)mask|=1<<j;});
+    const others=sample([1,2,4,3,5,6,7].filter(m=>m!==mask),3);
+    return{q:st.map((s,j)=>R[j]+'. '+s.t).join('\n')+'\nBu ifadelerden hangileri doğrudur?',o:[nm(mask)].concat(others.map(nm)),n:st.map((s,j)=>R[j]+(s.v?' doğru':' yanlış')).join(', ')+'. '+st.filter(s=>!s.v).map(s=>I.F.filter(f=>f[0]===s.t)[0][1]).join(' ')};
+  });
+});
+
+// ===== OYUN =====
+const NOKT_NEDEN={
+'NOKTA':'Nokta; tamamlanmış cümlelerin sonuna, sıra bildiren sayılardan sonra ve tarihlerde gün, ay, yıl arasına konur.',
+'SORU İŞARETİ':'Soru işareti, soru bildiren cümlelerin sonuna konur. “mı, mi, mu, mü” soru eki ayrı yazılır.',
+'ÜNLEM İŞARETİ':'Ünlem işareti; sevinç, korku, şaşkınlık bildiren cümlelerin ve uyarı sözlerinin sonuna konur.',
+'VİRGÜL':'Virgül; sıralanan sözcüklerin arasına, seslenilen kişinin adından ve “evet, hayır, tamam” gibi sözlerden sonra konur. “ve”den önce virgül konmaz.',
+'İKİ NOKTA':'İki nokta; ardından örnek ya da açıklama gelecek cümlenin sonuna ve konuşan kişinin adından sonra konur. Ardından cümle gelmiyorsa küçük harfle devam edilir.',
+'KESME İŞARETİ':'Kesme işareti, özel adlara ve sayılara getirilen ekleri ayırır. Cins adlara gelen ekler ayrılmaz.',
+'TIRNAK İŞARETİ':'Tırnak işareti, başkasından aynen aktarılan sözleri ve kitap, film gibi eser adlarını göstermek için kullanılır.',
+'KISA ÇİZGİ':'Kısa çizgi; satır sonuna sığmayan sözcüğü hecesinden bölmek, heceleri göstermek ve “arası” anlamı vermek için kullanılır.',
+'KONUŞMA ÇİZGİSİ':'Konuşma çizgisi (uzun çizgi), karşılıklı konuşmalarda konuşmanın başına konur; kısa çizgiden daha uzundur.',
+'ÜÇ NOKTA':'Üç nokta, sözün yarım kaldığını ya da sayılabilecek başka örnekler olduğunu gösterir.',
+'YAY AYRAÇ':'Yay ayraç, cümledeki bir sözle ilgili açıklamayı ve tiyatro metinlerinde konuşanın hareketini göstermek için kullanılır.',
+'EĞİK ÇİZGİ':'Eğik çizgi, yan yana yazılan dizelerin arasına ve adreslerde apartman ile daire numarası arasına konur.',
+'KARIŞIK SORULAR':'Her noktalama işaretinin görevi farklıdır: nokta cümleyi bitirir, soru işareti soru cümlesinin sonuna konur, virgül sıralanan sözcükleri ayırır, kesme işareti özel adlara gelen ekleri ayırır.'};
+NOKT.forEach(q=>{const o=[q.o[q.a]].concat(q.o.filter((_,i)=>i!==q.a));BANK.push({d:'tr',z:q.sec==='KARIŞIK SORULAR'?2:1,q:q.q,o:o,n:NOKT_NEDEN[q.sec]||'',k:'tr:n'+q.n,base:'tr:nokt:'+q.sec});});
+
+const DERS={tr:{ad:'Türkçe',e:'📖',c:'#f472b6'},mat:{ad:'Matematik',e:'🔢',c:'#fbbf24'},fen:{ad:'Fen Bilimleri',e:'🔬',c:'#34d399'},ing:{ad:'İngilizce',e:'🔤',c:'#60a5fa'},din:{ad:'Din Kültürü',e:'🕌',c:'#c084fc'}};
+const DERSLER=['tr','mat','fen','ing','din'];
+const MODLAR={test:{ad:'Test Modu',z:[1,2,3],per:1,e:'🧪'},kolay:{ad:'Kolay',z:[1],per:2,e:'🐠'},orta:{ad:'Orta',z:[2],per:2,e:'🐬'},zor:{ad:'Zor',z:[3],per:2,e:'🦈'}};
+const EMOJILER=['🐙','🦊','🐼','🦁','🐯','🐸','🐵','🐨','🐰','🐻','🐶','🐱','🦄','🐲','🦖','🐢','🐬','🦈','🐳','🦀','🐝','🦋','🐞','🦉','🦅','🐧','🦜','🐺','🦒','🐘','🚀','⚽','🏀','🎸','👑','⭐','🌈','🔥','⚡','🍉','🍕','🤖','👻','🎈','🚲','🏆','🌻','🍀'];
+const RENK=['#f87171','#fbbf24','#34d399','#60a5fa'];
+
+// --- hafıza (daha önce çıkan sorular) ---
+const SKEY='soruYarisi_gorulen_v1';
+let SEEN={};
+try{SEEN=JSON.parse(localStorage.getItem(SKEY)||'{}')||{};}catch(e){SEEN={};}
+function saveSeen(){try{localStorage.setItem(SKEY,JSON.stringify(SEEN));}catch(e){}}
+function markSeen(k){SEEN[k]=(SEEN[k]||0)+1;saveSeen();}
+let MUTED=false;try{MUTED=localStorage.getItem('soruYarisi_ses')==='0';}catch(e){}
+
+// --- soru yuvaları ---
+const SLOTS=[];
+BANK.forEach(b=>SLOTS.push({k:b.k,base:b.base||b.k,d:b.d,z:b.z,make:()=>({q:b.q,o:b.o,n:b.n})}));
+GENS.forEach(g=>{for(let i=0;i<g.n;i++)SLOTS.push({k:g.k+':'+i,base:g.k,d:g.d,z:g.z,make:()=>g.make(i)});});
+
+function pickSlots(d,levels,need,used){
+  let lv=levels.slice(),chosen=[];
+  for(let widen=0;widen<4;widen++){
+    const cands=shuffle(SLOTS.filter(s=>s.d===d&&lv.indexOf(s.z)>=0&&!used[s.k]));
+    // önce hiç çıkmamış / en az çıkmış sorular; asıl seviye genişletilmiş seviyeden önce
+    cands.sort((a,b)=>((levels.indexOf(a.z)<0)-(levels.indexOf(b.z)<0))||((SEEN[a.k]||0)-(SEEN[b.k]||0)));
+    chosen=[];const per={};
+    for(let cap=1;cap<=6&&chosen.length<need;cap++){
+      for(const s of cands){if(chosen.length>=need)break;if(chosen.indexOf(s)>=0)continue;if((per[s.base]||0)>=cap)continue;per[s.base]=(per[s.base]||0)+1;chosen.push(s);}
+    }
+    if(chosen.length>=need)break;
+    const mn=Math.min.apply(null,lv),mx=Math.max.apply(null,lv);
+    if(mn>1)lv.push(mn-1);if(mx<3)lv.push(mx+1);
+  }
+  return chosen;
+}
+function realize(slot){
+  // üretilen soruda şıklar tekrar ederse yeniden üret
+  let r;for(let t=0;t<30;t++){r=slot.make();const o=r.o.map(String);if(new Set(o).size===o.length&&o.length>=3)break;}
+  const correct=String(r.o[0]);
+  return{k:slot.k,d:slot.d,z:slot.z,q:r.q,opts:shuffle(r.o.map(String)),correct:correct,n:r.n};
+}
+
+// --- durum ---
+const ST={mode:null,n:0,players:[],queue:[],qi:0,final:null,t0:0,lock:false};
+function newGame(){
+  const M=MODLAR[ST.mode],used={};
+  ST.players.forEach(p=>{p.qs=[];p.ans=[];p.score=0;p.time=0;});
+  DERSLER.forEach(d=>{
+    const sl=shuffle(pickSlots(d,M.z,ST.n*M.per,used));
+    sl.forEach((s,i)=>{used[s.k]=1;ST.players[i%ST.n].qs.push(realize(s));});
+  });
+  ST.players.forEach(p=>{p.qs=shuffle(p.qs);});
+  ST.queue=[];const tot=ST.players[0].qs.length;
+  for(let r=0;r<tot;r++)for(let p=0;p<ST.n;p++)if(ST.players[p].qs[r])ST.queue.push([p,r]);
+  ST.qi=0;ST.total=tot;ST.final=null;ST.used=used;
+}
+
+// --- ses ---
+let AC=null;
+function beep(seq){if(MUTED)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;seq.forEach(s=>{const o=AC.createOscillator(),g=AC.createGain();o.type=s[2]||'sine';o.frequency.value=s[0];g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+s[1]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+s[1]+0.02);t+=s[1]*0.85;});}catch(e){}}
+const SND={tik:()=>beep([[520,0.09,'triangle']]),sec:()=>beep([[440,0.1,'triangle'],[660,0.14,'triangle']]),sira:()=>beep([[392,0.1],[523,0.16]]),bitti:()=>beep([[523,0.14],[659,0.14],[784,0.14],[1047,0.4]]),final:()=>beep([[196,0.25,'sawtooth'],[196,0.25,'sawtooth'],[262,0.5,'sawtooth']]),kazandi:()=>beep([[523,0.12],[659,0.12],[784,0.12],[1047,0.14],[784,0.12],[1047,0.5]]),uzgun:()=>beep([[392,0.25],[330,0.25],[262,0.5]])};
+
+// --- arayüz yardımcıları ---
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);$('homeBtn').style.visibility=id==='sHome'?'hidden':'visible';$('stage').classList.toggle('on',id==='sHome'||id==='sCount'||id==='sEmoji');fit();}
+function modal(html){$('modalBox').innerHTML=html;$('modal').classList.add('on');}
+function closeModal(){$('modal').classList.remove('on');if(ST._tm){clearInterval(ST._tm);ST._tm=null;}}
+function setMute(){$('muteBtn').textContent=MUTED?'🔇':'🔊';$('muteBtn').setAttribute('aria-label',MUTED?'Sesi aç':'Sesi kapat');}
+
+// --- 1) açılış ---
+function renderHome(){
+  $('modes').innerHTML=Object.keys(MODLAR).map(k=>'<button class="big mode m-'+k+'" data-mode="'+k+'"><span class="me">'+MODLAR[k].e+'</span><b>'+MODLAR[k].ad+'</b><small>'+(k==='test'?'Her seviyeden karışık, kısa deneme':k==='kolay'?'Isınma soruları':k==='orta'?'Sınıf düzeyi':'Düşündüren sorular')+'</small></button>').join('');
+  const say=Object.keys(SEEN).length;
+  $('poolInfo').innerHTML='⏳ Tekrar oynamak için <b>Beren</b>’den bağlantı istemeyi unutmayınız.<br>Soru havuzu: <b>'+SLOTS.length+'</b> farklı soru kalıbı · Bu cihazda şimdiye kadar çıkan: <b>'+say+'</b> '+(say?'<button class="link" id="resetSeen">hafızayı sıfırla</button>':'');
+  show('sHome');
+}
+// --- 2) kişi sayısı ---
+function renderCount(){$('modeName').textContent=MODLAR[ST.mode].e+' '+MODLAR[ST.mode].ad;show('sCount');}
+// --- 3) emoji seçimi ---
+function renderEmoji(){
+  const i=ST.players.length;
+  $('emojiTitle').innerHTML='<span class="pill" style="background:'+RENK[i]+'">'+(i+1)+'. Oyuncu</span> karakterini seç!';
+  $('chosen').innerHTML=ST.players.map((p,j)=>'<span class="chip" style="border-color:'+RENK[j]+'">'+p.e+'</span>').join('')+Array(ST.n-i).fill('<span class="chip empty">?</span>').join('');
+  const taken=ST.players.map(p=>p.e);
+  $('emojiGrid').innerHTML=EMOJILER.map(e=>'<button class="emo" data-e="'+e+'"'+(taken.indexOf(e)>=0?' disabled':'')+'>'+e+'</button>').join('');
+  show('sEmoji');
+}
+// --- 4) oyun ---
+function renderChart(el,activeIdx){
+  el.innerHTML=ST.players.map((p,i)=>{const h=Math.round(p.score/ST.total*100);return'<div class="col'+(i===activeIdx?' act':'')+'"><div class="track"><div class="bar" style="height:'+h+'%;background:'+RENK[i]+'"><span class="rider">'+p.e+'</span></div></div><div class="cnt">'+p.score+'</div></div>';}).join('');
+}
+function renderQ(){
+  const [pi,r]=ST.queue[ST.qi],p=ST.players[pi],q=p.qs[r];
+  ST.lock=false;ST.t0=Date.now();
+  $('turnEmoji').textContent=p.e;$('turnBox').style.borderColor=RENK[pi];
+  $('turnText').innerHTML='<b>'+(pi+1)+'. Oyuncu</b> sırası sende!';
+  $('qMeta').innerHTML='<span class="tag" style="background:'+DERS[q.d].c+'">'+DERS[q.d].e+' '+DERS[q.d].ad+'</span><span class="tag ghost">Soru '+(r+1)+' / '+ST.total+'</span>';
+  const qt=$('qText');qt.textContent=q.q;qt.className='qtext'+(q.q.length>330?' xs':q.q.length>170?' sm':'');
+  $('opts').innerHTML=q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="let">'+'ABCD'[i]+'</span><span>'+esc(o)+'</span></button>').join('');
+  $('opts').className='opts'+(q.opts.every(o=>o.length<22)?' two':'');
+  $('saved').classList.remove('on');
+  renderChart($('chart'),pi);
+  show('sGame');
+}
+function answer(i){
+  if(ST.lock)return;ST.lock=true;
+  const [pi,r]=ST.queue[ST.qi],p=ST.players[pi],q=p.qs[r];
+  const pickd=q.opts[i],ok=pickd===q.correct;
+  p.ans[r]=pickd;p.time+=Date.now()-ST.t0;if(ok)p.score++;
+  markSeen(q.k);SND.sec();
+  document.querySelectorAll('#opts .opt').forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('sel');});
+  $('saved').classList.add('on');
+  renderChart($('chart'),pi);
+  setTimeout(()=>{ST.qi++;if(ST.qi>=ST.queue.length)endGame();else{SND.sira();renderQ();}},1300);
+}
+// --- 5) sıralama ---
+function ranking(){return ST.players.map((p,i)=>({p:p,i:i})).sort((a,b)=>b.p.score-a.p.score||a.p.time-b.p.time);}
+function endGame(){
+  SND.bitti();const rk=ranking(),top=rk[0];ST.finalist=top.i;
+  const tie=rk.length>1&&rk[1].p.score===top.p.score;
+  renderChart($('chart2'),top.i);
+  $('rankList').innerHTML=rk.map((x,j)=>'<li><span class="rk">'+(j+1)+'.</span><span class="re">'+x.p.e+'</span><span class="rn">'+(x.i+1)+'. Oyuncu</span><span class="rs">'+x.p.score+' / '+ST.total+'</span></li>').join('');
+  $('finalInvite').innerHTML='<span class="bigemo">'+top.p.e+'</span> finale çıktı!'+(tie?'<small>Doğru sayıları eşit olduğu için daha hızlı cevaplayan oyuncu finale çıktı.</small>':'');
+  show('sRank');
+}
+// --- 6) final ---
+function startFinal(){
+  const c=shuffle(SLOTS.filter(s=>s.z===4&&!ST.used[s.k]));c.sort((a,b)=>(SEEN[a.k]||0)-(SEEN[b.k]||0));
+  // en az görülenler arasından, mümkünse farklı dersten rastgele
+  const low=c.filter(s=>(SEEN[s.k]||0)===(SEEN[c[0].k]||0));
+  const q=realize(pick(low));ST.final={q:q,hidden:[],jok:{ogr:1,yari:1,anket:1},done:false};
+  markSeen(q.k);SND.final();renderFinal();
+}
+function renderFinal(){
+  const F=ST.final,q=F.q,p=ST.players[ST.finalist];
+  $('fPlayer').textContent=p.e;
+  $('fMeta').innerHTML='<span class="tag" style="background:'+DERS[q.d].c+'">'+DERS[q.d].e+' '+DERS[q.d].ad+'</span><span class="tag ghost">ÇOK ZOR · TEK SORU</span>';
+  $('fText').textContent=q.q;$('fText').className='qtext'+(q.q.length>330?' xs':q.q.length>170?' sm':'');
+  $('fOpts').innerHTML=q.opts.map((o,i)=>'<button class="opt'+(F.hidden.indexOf(i)>=0?' gone':'')+'" data-i="'+i+'"'+(F.hidden.indexOf(i)>=0||F.done?' disabled':'')+'><span class="let">'+'ABCD'[i]+'</span><span>'+esc(o)+'</span></button>').join('');
+  $('fOpts').className='opts'+(q.opts.every(o=>o.length<22)?' two':'');
+  $('jokers').innerHTML='<button class="jok" data-j="ogr"'+(F.jok.ogr?'':' disabled')+'>👩‍🏫<b>Öğretmene Sor</b></button><button class="jok" data-j="yari"'+(F.jok.yari?'':' disabled')+'>✂️<b>%50</b></button><button class="jok" data-j="anket"'+(F.jok.anket?'':' disabled')+'>🙋<b>Sınıfa Anket</b></button>';
+  $('fResult').innerHTML='';$('fResult').className='';
+  show('sFinal');
+}
+function joker(j){
+  const F=ST.final;if(!F||F.done||!F.jok[j])return;F.jok[j]=0;SND.tik();
+  if(j==='yari'){const wr=[];F.q.opts.forEach((o,i)=>{if(o!==F.q.correct)wr.push(i);});F.hidden=shuffle(wr).slice(0,Math.max(1,F.q.opts.length-2));renderFinal();}
+  else if(j==='ogr'){renderFinal();let s=30;modal('<div class="mEmo">👩‍🏫</div><h2>Öğretmene Sor</h2><p>Öğretmenin sana bir ipucu verebilir. Dikkatle dinle!</p><div class="timer" id="tm">30</div><button class="big ok" data-close="1">Tamam, cevaplayacağım</button>');ST._tm=setInterval(()=>{s--;const t=$('tm');if(t)t.textContent=s;if(s<=0)closeModal();},1000);}
+  else{renderFinal();F.votes=F.q.opts.map(()=>0);renderAnket();}
+}
+function renderAnket(){
+  const F=ST.final,mx=Math.max.apply(null,F.votes.concat([1]));
+  modal('<div class="mEmo">🙋</div><h2>Sınıfa Anket</h2><p>Sınıf arkadaşların doğru bulduğu şık için parmak kaldırsın. Öğretmen her şıkkın yanındaki <b>+</b> ile parmakları sayar.</p><div class="anket">'+F.q.opts.map((o,i)=>F.hidden.indexOf(i)>=0?'':'<div class="arow"><span class="let">'+'ABCD'[i]+'</span><div class="abar"><i style="width:'+Math.round(F.votes[i]/mx*100)+'%"></i></div><b class="av">'+F.votes[i]+'</b><button class="pm" data-v="'+i+'" data-dv="-1">−</button><button class="pm" data-v="'+i+'" data-dv="1">+</button></div>').join('')+'</div><button class="big ok" data-close="1">Tamam, cevaplayacağım</button>');
+}
+function finalAnswer(i){
+  const F=ST.final;if(!F||F.done)return;F.done=true;const q=F.q,ok=q.opts[i]===q.correct;F.ok=ok;F.pick=q.opts[i];
+  document.querySelectorAll('#fOpts .opt').forEach((b,j)=>{b.disabled=true;if(q.opts[j]===q.correct)b.classList.add('right');else if(j===i)b.classList.add('wrong');});
+  document.querySelectorAll('#jokers .jok').forEach(b=>b.disabled=true);
+  if(ok)SND.kazandi();else SND.uzgun();
+  $('fResult').className=ok?'win':'lose';
+  $('fResult').innerHTML=(ok?'<h2>🏆 Tebrikler! Bilge Ahtapot’un sorusunu bildin!</h2>':'<h2>🐙 Çok yaklaştın! Doğru cevap: '+esc(q.correct)+'</h2>')+'<p><b>Neden?</b> '+esc(q.n)+'</p><button class="big ok" id="toReview">📋 Yanlışlarımıza Bakalım</button>';
+  if(ok)confetti();
+  fit();$('fResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// --- 7) oyun sonu: yanlışlar ---
+function renderReview(){
+  $('review').innerHTML=ST.players.map((p,pi)=>{
+    const wrong=[];p.qs.forEach((q,r)=>{if(p.ans[r]!==undefined&&p.ans[r]!==q.correct)wrong.push([q,p.ans[r]]);});
+    return'<section class="rv" style="border-color:'+RENK[pi]+'"><h2><span class="re">'+p.e+'</span> '+(pi+1)+'. Oyuncu <span class="rs">'+p.score+' / '+ST.total+' doğru</span></h2>'+(wrong.length?wrong.map(w=>'<div class="rq"><div class="rqd"><span class="tag" style="background:'+DERS[w[0].d].c+'">'+DERS[w[0].d].e+' '+DERS[w[0].d].ad+'</span></div><div class="rqq">'+esc(w[0].q)+'</div><div class="ry">✗ <b>Senin cevabın:</b> '+esc(w[1])+'</div><div class="rd">✓ <b>Doğru cevap:</b> '+esc(w[0].correct)+'</div><div class="rw">💡 <b>Neden?</b> '+esc(w[0].n)+'</div></div>').join(''):'<p class="allok">🎉 Hepsi doğru! Harikasın!</p>')+'</section>';
+  }).join('');
+  show('sReview');
+}
+function confetti(){const c=$('confetti');c.innerHTML='';const em=['🎉','⭐','🐙','🫧','🏆','✨'];for(let i=0;i<36;i++){const s=document.createElement('span');s.textContent=pick(em);s.style.left=ri(0,96)+'%';s.style.animationDelay=(Math.random()*1.2)+'s';s.style.fontSize=ri(22,44)+'px';c.appendChild(s);}setTimeout(()=>{c.innerHTML='';},5200);}
+
+// --- olaylar (tek dinleyici; geri çağrılar birbirini ezmez) ---
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.id==='fsBtn'){try{if(document.fullscreenElement){document.exitFullscreen();}else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{fsHint();});}}catch(e){fsHint();}return;}
+  if(t.id==='muteBtn'){MUTED=!MUTED;try{localStorage.setItem('soruYarisi_ses',MUTED?'0':'1');}catch(e){}setMute();if(!MUTED)SND.tik();return;}
+  if(t.id==='homeBtn'){modal('<div class="mEmo">🏠</div><h2>Ana menüye dönülsün mü?</h2><p>Devam eden oyun biter.</p><div class="mrow"><button class="big ghostb" data-close="1">Hayır, devam</button><button class="big ok" id="goHome">Evet, dön</button></div>');return;}
+  if(t.id==='goHome'){closeModal();renderHome();return;}
+  if(t.dataset.close){closeModal();return;}
+  if(t.id==='resetSeen'){SEEN={};saveSeen();renderHome();return;}
+  if(t.dataset.mode){SND.tik();ST.mode=t.dataset.mode;renderCount();return;}
+  if(t.dataset.n){SND.tik();ST.n=+t.dataset.n;ST.players=[];renderEmoji();return;}
+  if(t.dataset.e){SND.sec();ST.players.push({e:t.dataset.e});if(ST.players.length<ST.n)renderEmoji();else{newGame();renderQ();}return;}
+  if(t.id==='undoEmoji'){if(ST.players.length){ST.players.pop();renderEmoji();}else renderCount();return;}
+  if(t.classList.contains('opt')&&t.closest('#opts')){answer(+t.dataset.i);return;}
+  if(t.classList.contains('opt')&&t.closest('#fOpts')){finalAnswer(+t.dataset.i);return;}
+  if(t.id==='goFinal'){startFinal();return;}
+  if(t.id==='skipFinal'||t.id==='toReview'){renderReview();return;}
+  if(t.dataset.j){joker(t.dataset.j);return;}
+  if(t.dataset.v){const F=ST.final;F.votes[+t.dataset.v]=Math.max(0,F.votes[+t.dataset.v]+(+t.dataset.dv));renderAnket();return;}
+  if(t.id==='again'){SND.tik();ST.players=ST.players.map(p=>({e:p.e}));newGame();renderQ();return;}
+  if(t.id==='newGame'){renderHome();return;}
+  if(t.id==='backCount'){renderHome();return;}
+});
+if(typeof document!=='undefined'&&$('modes')){setMute();renderHome();
+  const bb=$('bubbles');for(let i=0;i<14;i++){const b=document.createElement('i');const s=ri(10,46);b.style.cssText='left:'+ri(0,98)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+ri(9,20)+'s;animation-delay:-'+ri(0,18)+'s';bb.appendChild(b);}}
+
+// --- Beren'in sahnesi: değişen konuşma balonları ve yüzen nesneler ---
+const BALON=[['💡','Bir problemi anlamak, problemin yarısını çözmek demektir. Soruları iyi anlayıp sonra yanıt vermeyi tercih edin.'],['👀','Soruyu sonuna kadar oku. “Değildir”, “yanlıştır” gibi sözcükleri kaçırma!'],['🐢','Acele etme! Hızlı olan değil, doğru düşünen kazanır.'],['✂️','Emin değilsen önce yanlış olduğunu bildiğin şıkları ele.'],['🤫','Sıra arkadaşındayken sessiz ol; herkes kendi sorusunu düşünsün.'],['🧠','Ezber yok! Bu oyunda sorular her seferinde değişiyor.'],['✏️','İşlem sorularında kâğıt kalem kullanmak serbest. Zihinden yapamazsan yaz!'],['🔁','Cevabı işaretlemeden önce soruya bir kez daha bak.'],['🌱','Yanlış yapmak öğrenmenin parçasıdır. Oyun sonunda nedenini birlikte öğreneceğiz.'],['👏','Arkadaşın bilince alkışla, bilemeyince moral ver.'],['🙋','Finalde jokerlerin var: öğretmene sor, yarı yarıya ve sınıfa anket.'],['📚','Bugün öğrendiğin bir bilgi, yarın sınavda sana puan kazandırır.'],['🎯','Şıkların hepsini oku; ilk gördüğün doğru gibi görünen şıkka atlama.']];
+(function(){const b=$('balon');if(!b)return;let i=0;const order=[0].concat(shuffle(BALON.map((_,j)=>j).slice(1)));
+  const put=()=>{const x=BALON[order[i%order.length]];b.innerHTML='<span class="be">'+x[0]+'</span>'+esc(x[1]);};put();
+  setInterval(()=>{if(!$('stage').classList.contains('on'))return;b.classList.add('out');setTimeout(()=>{i++;put();b.classList.remove('out');},380);},5500);
+  const st=$('stage'),em=['✏️','📚','⭐','🫧','📐','🔔','🍎','🫧','💬','⏳'];for(let k=0;k<10;k++){const f=document.createElement('span');f.className='fl';f.textContent=em[k];f.style.cssText='left:'+ri(2,96)+'%;animation-duration:'+ri(7,14)+'s;animation-delay:-'+ri(0,12)+'s';st.insertBefore(f,st.firstChild);}
+})();
+
+// --- ekrana sığdırma: içerik taşarsa küçült (çok uzun sorular ve yanlışlar dökümü hariç kaydırma olmaz) ---
+function fit(){
+  const m=document.querySelector('main');if(!m)return;m.style.zoom=1;
+  const on=document.querySelector('.screen.on');
+  if(!on||on.id==='sReview'||window.innerWidth<window.innerHeight)return;
+  let z=1;
+  for(let i=0;i<5;i++){
+    const r=m.getBoundingClientRect(),avail=window.innerHeight-r.top-4;
+    if(r.height<=avail+1)break;
+    z=Math.max(0.68,z*avail/r.height*0.985);m.style.zoom=z;
+    if(z<=0.68)break;
+  }
+}
+window.addEventListener('resize',()=>{clearTimeout(fit._t);fit._t=setTimeout(fit,120);});
+document.addEventListener('fullscreenchange',()=>{setTimeout(fit,150);});
+function fsHint(){modal('<div class="mEmo">⛶</div><h2>Tam ekran</h2><p>Bu pencerede tam ekran düğmesi çalışmadı. Klavyeden <b>F11</b> tuşuna basarak ya da tarayıcının menüsünden tam ekrana geçebilirsiniz.</p><button class="big ok" data-close="1">Tamam</button>');}
+// --- deneme süresi: sabit bitiş tarihi (17 Aralık 2026, 23.59 İstanbul saati) ---
+const BITIS=Date.parse('2026-12-17T23:59:59+03:00');
+function simdi(){let n=Date.now();try{const k='soruYarisi_sonGorulen',g=+localStorage.getItem(k)||0;if(g>n)n=g;else localStorage.setItem(k,String(n));}catch(e){}return n;}
+function sureKontrol(){
+  const kalan=BITIS-simdi(),gun=Math.min(10,Math.ceil(kalan/86400000));
+  if(kalan<=0){$('expired').classList.add('on');closeModal();return;}
+  $('trialLeft').textContent=gun<=1?'Kalan: son gün!':'Kalan: '+gun+' gün';
+  $('trial').classList.toggle('son',gun<=2);
+}
+if($('trial')){sureKontrol();setInterval(sureKontrol,60000);fit();}
+
+</script>
+</body>
+</html>
